@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.11</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.12</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.11</p>
+  <p>Detachment 330 concept prototype · Version 3.12</p>
 </header>
 <main>
 <section class="panel">
@@ -445,7 +445,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.11 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.12 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -715,7 +715,7 @@ render();
  const canvas=document.getElementById('formationCanvas');
  const poses={saluting:[[100,60,100,60,100,59],[100,60,100,60,91,39],[100,60,108,60,78,24]],'rear-left':[[30,60,30,60,30,61],[30,60,25,60,42,81],[30,60,24,60,59,86]],'rear-right':[[100,60,100,60,100,61],[100,60,105,60,88,81],[100,60,106,60,71,86]]};
  const active=new WeakMap();
- function draw(path,hand,v){const salute=path.parentNode.classList.contains('saluting');const dx=v[4]-v[2],dy=v[5]-v[3],len=Math.hypot(dx,dy)||1;if(!salute){const ax=v[2],ay=v[3],bx=v[4],by=v[5],nx=-dy/len*10,ny=dx/len*10;path.setAttribute('d',`M${ax+nx} ${ay+ny} L${bx+nx} ${by+ny} L${bx-nx} ${by-ny} L${ax-nx} ${ay-ny} Z`);hand.setAttribute('cx',bx);hand.setAttribute('cy',by);return;}const nx=-dy/len*10,ny=dx/len*10;const ex=v[2],ey=v[3],wx=v[4],wy=v[5];path.setAttribute('d',`M${ex+nx} ${ey+ny} L${wx+nx} ${wy+ny} L${wx-nx} ${wy-ny} L${ex-nx} ${ey-ny} Z`);const hx=wx+dx/len*6,hy=wy+dy/len*6;hand.setAttribute('cx',hx);hand.setAttribute('cy',hy);hand.setAttribute('rx',9);hand.setAttribute('ry',5);hand.setAttribute('transform','rotate('+Math.atan2(dy,dx)*180/Math.PI+' '+hx+' '+hy+')');}
+ function draw(path,hand,v){const salute=path.parentNode.classList.contains('saluting');const dx=v[4]-v[2],dy=v[5]-v[3],len=Math.hypot(dx,dy)||1;if(!salute){const left=path.classList.contains('rear-left'),sign=left?1:-1;const q=Math.min(1,Math.max(0,(v[5]-61)/25));const x=n=>left?n:130-n;const y=n=>60+(n-60)*q;path.setAttribute('d',`M${x(25)} 50 L${x(48)} 50 L${x(68)} ${y(77)} Q${x(72)} ${y(85)} ${x(63)} ${y(89)} Q${x(58)} ${y(91)} ${x(51)} ${y(86)} L${x(30)} ${y(72)} Q${x(25)} ${y(68)} ${x(25)} 60 Z`);return;}const nx=-dy/len*10,ny=dx/len*10;const ex=v[2],ey=v[3],wx=v[4],wy=v[5];path.setAttribute('d',`M${ex+nx} ${ey+ny} L${wx+nx} ${wy+ny} L${wx-nx} ${wy-ny} L${ex-nx} ${ey-ny} Z`);const hx=wx+dx/len*6,hy=wy+dy/len*6;hand.setAttribute('cx',hx);hand.setAttribute('cy',hy);hand.setAttribute('rx',9);hand.setAttribute('ry',5);hand.setAttribute('transform','rotate('+Math.atan2(dy,dx)*180/Math.PI+' '+hx+' '+hy+')');}
  function animate(node,groupName,on,delay){
  const group=node.querySelector('.'+groupName);if(!group)return;
  const old=active.get(group);if(old)cancelAnimationFrame(old.frame);
@@ -784,4 +784,8 @@ render();
 #formationCanvas .rear-hands .hand{visibility:hidden}
 #formationCanvas .parade-pose .pose-limbs{z-index:2}
 #formationCanvas .parade-pose .sprite-art::after{z-index:3}
+</style><style>
+#formationCanvas .rear-hands path{fill:#174f85;stroke:none}
+#formationCanvas .parade-pose .pose-limbs{z-index:2}
+#formationCanvas .parade-pose .rear-hands{pointer-events:none}
 </style></body></html>
