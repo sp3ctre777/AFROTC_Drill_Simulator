@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.28</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.29</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.28</p>
+  <p>Detachment 330 concept prototype · Version 3.29</p>
 </header>
 <main>
 <section class="panel">
@@ -281,7 +281,7 @@ function populate(canvas,formation,live){
     const next=()=>{if(!route.length){node.style.setProperty('--heading',target+'deg');node.classList.remove('walking');return;}
       const [a,b]=route.shift();const dx=a-cx,dy=b-cy;const angle=dx? (dx>0?90:-90):(dy>0?180:0);
       node.style.setProperty('--heading',angle+'deg');node.classList.remove('walking');
-      node.walkTimer=setTimeout(()=>{const duration=Math.max(350,Math.hypot(dx,dy)*15);node.style.setProperty('--walk-duration',duration+'ms');node.classList.add('walking');node.style.left=a+'%';node.style.top=b+'%';node.dataset.x=a;node.dataset.y=b;cx=a;cy=b;node.walkTimer=setTimeout(next,duration);},360);
+      node.walkTimer=setTimeout(()=>{const duration=Math.max(350,Math.hypot(dx*canvas.clientWidth/100,dy*canvas.clientHeight/100)/.045);node.style.setProperty('--walk-duration',duration+'ms');node.classList.add('walking');node.style.left=a+'%';node.style.top=b+'%';node.dataset.x=a;node.dataset.y=b;cx=a;cy=b;node.walkTimer=setTimeout(next,duration);},360);
     };next();
   }else if(moved){
     const dx=(px-oldX)*canvas.clientWidth/100,dy=(py-oldY)*canvas.clientHeight/100;
@@ -460,7 +460,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.28 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.29 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
