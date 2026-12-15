@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.24</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.25</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.24</p>
+  <p>Detachment 330 concept prototype · Version 3.25</p>
 </header>
 <main>
 <section class="panel">
@@ -445,7 +445,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.24 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.25 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -823,4 +823,12 @@ render();
 #formationCanvas .walking .swing-arm{background:#174f85}
 #formationCanvas .guidon.walking .swing-arm.right{display:none!important}
 @keyframes marchArm{0%,100%{transform:scaleY(-1) rotate(-4deg)}25%,75%{transform:scaleY(.08)}50%{transform:scaleY(1) rotate(4deg)}}
+</style><style>
+#formationCanvas .walking:not(.guidon) .sprite-art::after{animation:shoulderTwist .72s infinite ease-in-out;transform-origin:50% 50%}
+#formationCanvas .walking:not(.guidon) .swing-arm.left{animation-name:marchShoulderLeft;animation-delay:0s}
+#formationCanvas .walking:not(.guidon) .swing-arm.right{animation-name:marchShoulderRight;animation-delay:0s}
+@keyframes shoulderTwist{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes marchShoulderLeft{0%,100%{transform:translateY(9%) scaleY(1) rotate(4deg)}25%,75%{transform:scaleY(.08)}50%{transform:translateY(-9%) scaleY(-1) rotate(-4deg)}}
+@keyframes marchShoulderRight{0%,100%{transform:translateY(-9%) scaleY(-1) rotate(-4deg)}25%,75%{transform:scaleY(.08)}50%{transform:translateY(9%) scaleY(1) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#formationCanvas .walking .sprite-art::after{animation:none}}
 </style></body></html>
