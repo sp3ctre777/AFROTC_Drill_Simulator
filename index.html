@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 4.2</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 4.3</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 4.2</p>
+  <p>Detachment 330 concept prototype · Version 4.3</p>
 </header>
 <main>
 <section class="panel">
@@ -241,7 +241,7 @@ function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.
 function populate(canvas,formation,live){
  for(const [id,label] of people){
   let node=canvas.querySelector('[data-person-id="'+id+'"]');
-  if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="anatomy" viewBox="0 0 130 120" aria-hidden="true"><g class="shoulders"><rect x="19" y="50" width="92" height="20" fill="#1c437e"/></g><g class="body-core"><ellipse cx="65" cy="60" rx="25" ry="25"/></g><g class="head-core"><ellipse cx="65" cy="60" rx="17" ry="35"/></g><g class="guidon-kit"><path d="M99 50 L99 -40" stroke="#ededed" stroke-width="7" stroke-linecap="round"/><path d="M99 -36 Q120 -25 142 -36 Q156 -45 174 -40 L174 5 Q156 0 142 9 Q120 20 99 9 Z" fill="#efefef" stroke="#666" stroke-width=".5"/></g></svg><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><ellipse class="hand" cx="74" cy="26" rx="9" ry="4.5"/></g></svg></span><small>'+label+'</small>';node.title=label;canvas.appendChild(node);}
+  if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="anatomy" viewBox="0 0 130 120" aria-hidden="true"><g class="shoulders"><rect x="19" y="50" width="92" height="20" rx="6" fill="#1c437e"/></g><g class="body-core"><ellipse cx="65" cy="60" rx="25" ry="25"/></g><g class="head-core"><ellipse cx="65" cy="60" rx="17" ry="35"/><g class="service-cover"><ellipse cx="65" cy="43" rx="17" ry="19" fill="#444" stroke="#555" stroke-width=".6"/><circle cx="65" cy="60" r="25" fill="#000" stroke="#555" stroke-width=".6"/></g></g><g class="guidon-kit"><path d="M99 50 L99 -40" stroke="#ededed" stroke-width="7" stroke-linecap="round"/><path d="M99 -36 Q120 -25 142 -36 Q156 -45 174 -40 L174 5 Q156 0 142 9 Q120 20 99 9 Z" fill="#efefef" stroke="#666" stroke-width=".5"/></g></svg><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><ellipse class="hand" cx="74" cy="26" rx="9" ry="4.5"/></g></svg></span><small>'+label+'</small>';node.title=label;canvas.appendChild(node);}
   const out=live&&state.fallenOut&&id!=='cc';
   const [x,y]=live&&id==='cc'&&formation==='column'?(state.pivoted?(state.ccRear?[0,0]:layouts.line.cc):(state.ccRear?layouts.column.cc:[2,-.65])):out?scattered[id]:(live&&state.pivoted?(id==='guidon'?[3,3]:layouts.line[id]):layouts[formation][id]);
   const target=live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
@@ -803,4 +803,9 @@ render();
 #formationCanvas .cc .anatomy .body-core ellipse{cx:65;cy:43;rx:17;ry:19;fill:#444}
 #formationCanvas .cc .anatomy .head-core ellipse{cx:65;cy:60;rx:25;ry:25;fill:#000}
 #formationCanvas .guidon .anatomy .guidon-kit{transform:translate(99px,50px) scale(1.3) translate(-99px,-50px)}
+</style><style>
+#formationCanvas .service-cover{display:none}
+#formationCanvas .cc .service-cover{display:block}
+#formationCanvas .cc .anatomy .body-core,#formationCanvas .cc .anatomy .head-core>ellipse{display:none}
+#formationCanvas .cc .anatomy .service-cover ellipse{cx:65;cy:43;rx:17;ry:19;fill:#444;stroke:#555}
 </style></body></html>
