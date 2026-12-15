@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.4</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.5</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.4</p>
+  <p>Detachment 330 concept prototype · Version 3.5</p>
 </header>
 <main>
 <section class="panel">
@@ -715,7 +715,7 @@ render();
  const canvas=document.getElementById('formationCanvas');
  const poses={saluting:[[100,60,100,61,100,62],[100,60,108,52,106,38],[100,60,106,43,82,30]],'rear-left':[[30,60,30,61,30,62],[30,60,24,82,32,94],[30,60,30,83,73,94]],'rear-right':[[100,60,100,61,100,62],[100,60,106,82,98,94],[100,60,100,83,57,94]]};
  const active=new WeakMap();
- function draw(path,hand,v){path.setAttribute('d',`M${v[0]} ${v[1]} L${v[2]} ${v[3]} L${v[4]} ${v[5]}`);const dx=v[4]-v[2],dy=v[5]-v[3],len=Math.hypot(dx,dy)||1;const ext=path.parentNode.classList.contains('saluting')?Math.min(9,Math.hypot(dx,dy)*.45):0;hand.setAttribute('cx',v[4]+dx/len*ext);hand.setAttribute('cy',v[5]+dy/len*ext);if(path.parentNode.classList.contains('saluting')){const poly=(ax,ay,bx,by,w1,w2)=>{const l=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/l,ny=(bx-ax)/l;return 'M'+(ax+nx*w1)+' '+(ay+ny*w1)+' L'+(bx+nx*w2)+' '+(by+ny*w2)+' L'+(bx-nx*w2)+' '+(by-ny*w2)+' L'+(ax-nx*w1)+' '+(ay-ny*w1)+' Z';};path.setAttribute('d',poly(v[0]-9,v[1],v[2],v[3],10,9)+('M'+(v[0]-19)+' '+v[1]+' a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z')+poly(v[2],v[3],v[4],v[5],9,6.5)+('M'+(v[2]-9)+' '+v[3]+' a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z'));hand.setAttribute('rx',9);hand.setAttribute('ry',4.5);const hx=v[4]+dx/len*ext,hy=v[5]+dy/len*ext;hand.setAttribute('transform','rotate('+Math.atan2(dy,dx)*180/Math.PI+' '+hx+' '+hy+')');}}
+ function draw(path,hand,v){path.setAttribute('d',`M${v[0]} ${v[1]} L${v[2]} ${v[3]} L${v[4]} ${v[5]}`);const dx=v[4]-v[2],dy=v[5]-v[3],len=Math.hypot(dx,dy)||1;const ext=path.parentNode.classList.contains('saluting')?Math.min(9,Math.hypot(dx,dy)*.45):0;hand.setAttribute('cx',v[4]+dx/len*ext);hand.setAttribute('cy',v[5]+dy/len*ext);if(path.parentNode.classList.contains('saluting')){const poly=(ax,ay,bx,by,w1,w2)=>{const l=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/l,ny=(bx-ax)/l;return 'M'+(ax+nx*w1)+' '+(ay+ny*w1)+' L'+(bx+nx*w2)+' '+(by+ny*w2)+' L'+(bx-nx*w2)+' '+(by-ny*w2)+' L'+(ax-nx*w1)+' '+(ay-ny*w1)+' Z';};path.setAttribute('d',poly(77,60,v[2],v[3],10,9)+('M77 50 L100 50 L100 70 L77 70 Z')+poly(v[2],v[3],v[4],v[5],9,6.5)+('M'+(v[2]-9)+' '+v[3]+' a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z'));hand.setAttribute('rx',9);hand.setAttribute('ry',4.5);const hx=v[4]+dx/len*ext,hy=v[5]+dy/len*ext;hand.setAttribute('transform','rotate('+Math.atan2(dy,dx)*180/Math.PI+' '+hx+' '+hy+')');}}
  function animate(node,groupName,on,delay){
  const group=node.querySelector('.'+groupName);if(!group)return;
  const old=active.get(group);if(old)cancelAnimationFrame(old.frame);
@@ -756,4 +756,7 @@ render();
 </style><style>
 #formationCanvas .saluting path,#formationCanvas .cc .saluting path{stroke:none;fill-rule:nonzero}
 #formationCanvas .saluting ellipse.hand{ry:4.5px}
+</style><style>
+#formationCanvas .saluting path{fill:#174f85;stroke:none;fill-rule:nonzero}
+#formationCanvas .cc .saluting path{fill:#080b10;stroke:none}
 </style></body></html>
