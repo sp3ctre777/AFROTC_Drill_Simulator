@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.7</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.8</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.7</p>
+  <p>Detachment 330 concept prototype · Version 3.8</p>
 </header>
 <main>
 <section class="panel">
@@ -445,7 +445,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This first guide is limited to information represented in the uploaded Version 0.5 simulator file. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.8 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -474,22 +474,22 @@ render();
     </section>
     <section class="guide-section" id="guide-commands" hidden>
       <h2>Drill Commands</h2>
-      <p>These are the commands listed by the uploaded simulator prototype. The descriptions below summarize the prototype's modeled response, not a complete official execution procedure.</p>
+      <p>These are the commands supported by the current simulator. The descriptions below summarize the prototype's modeled response, not a complete official execution procedure.</p>
       <div class="command-guide-list">
         <article><div><span class="category">Attention and Rest</span><h3>Flight, ATTENTION</h3><p>The prototype sets the flight's position to Attention and movement to Halted.</p></div><button data-practice="Flight, ATTENTION">Practice</button></article>
-        <article><div><span class="category">Salutes</span><h3>Present, ARMS</h3><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p></div><button data-practice="Present, ARMS">Practice</button></article><article><div><span class="category">Salutes</span><h3>Order, ARMS</h3><p>Commander lowers salute first, then the flight.</p></div><button data-practice="Order, ARMS">Practice</button></article><article><div><span class="category">Attention and Rest</span><h3>Parade, REST</h3><p>The prototype sets the flight's position to Parade Rest when halted.</p></div><button data-practice="Parade, REST">Practice</button></article>
+        <article><div><span class="category">Salutes</span><h3>Present, ARMS</h3><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p></div><button data-practice="Present, ARMS">Practice</button></article><article><div><span class="category">Salutes</span><h3>Order, ARMS</h3><p>Commander lowers salute first, then the flight.</p></div><button data-practice="Order, ARMS">Practice</button></article><article><div><span class="category">Attention and Rest</span><h3>Parade, REST</h3><p>When halted, flight members step left and place hands behind their backs; CC remains at Attention and GB retains the guidon.</p></div><button data-practice="Parade, REST">Practice</button></article>
         <article><div><span class="category">Attention and Rest</span><h3>AT EASE</h3><p>The prototype changes the flight's position to At Ease when halted.</p></div><button data-practice="AT EASE">Practice</button></article>
         <article><div><span class="category">Attention and Rest</span><h3>REST</h3><p>The prototype changes the flight's position to Rest when halted.</p></div><button data-practice="REST">Practice</button></article>
-        <article><div><span class="category">Facing Movements</span><h3>Right, FACE</h3><p>Modeled as a 90-degree turn to the right from the current heading.</p></div><button data-practice="Right, FACE">Practice</button></article>
-        <article><div><span class="category">Facing Movements</span><h3>Left, FACE</h3><p>Modeled as a 90-degree turn to the left from the current heading.</p></div><button data-practice="Left, FACE">Practice</button></article>
+        <article><div><span class="category">Facing Movements</span><h3>Right, FACE</h3><p>From halted line at Attention, the flight pivots right into column; GB repositions while the camera stays fixed.</p></div><button data-practice="Right, FACE">Practice</button></article>
+        <article><div><span class="category">Facing Movements</span><h3>Left, FACE</h3><p>From a pivoted column, the flight pivots left and GB repositions before the camera returns to line view.</p></div><button data-practice="Left, FACE">Practice</button></article>
         <article><div><span class="category">Facing Movements</span><h3>About, FACE</h3><p>Modeled as a 180-degree turn from the current heading.</p></div><button data-practice="About, FACE">Practice</button></article>
-        <article><div><span class="category">Commander Positioning</span><h3>Rear 2/3</h3><p>Move CC to the marching post from a halted column.</p></div><button data-practice="Rear 2/3">Practice</button></article><article><div><span class="category">Marching Movements</span><h3>Forward, MARCH</h3><p>The prototype starts marching in the current facing direction.</p></div><button data-practice="Forward, MARCH">Practice</button></article>
-        <article><div><span class="category">Halt</span><h3>Flight, HALT</h3><p>The prototype halts the flight when it is marching.</p></div><button data-practice="Flight, HALT">Practice</button></article>
+        <article><div><span class="category">Commander Positioning</span><h3>Rear 2/3</h3><p>Move CC to the marching post from a halted column.</p></div><button data-practice="Rear 2/3">Practice</button></article><article><div><span class="category">Marching Movements</span><h3>Forward, MARCH</h3><p>Requires column at Attention. The first march after Right Face aligns the camera; later marches retain the view. Rotate View manually aligns it.</p></div><button data-practice="Forward, MARCH">Practice</button></article>
+        <article><div><span class="category">Halt</span><h3>Flight, HALT</h3><p>Stops marching with a finishing foot animation and retains the column view.</p></div><button data-practice="Flight, HALT">Practice</button></article>
         <article><div><span class="category">Formation</span><h3>Flight, in three elements, line formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, line formation, FALL IN">Practice</button></article>
         <article><div><span class="category">Formation</span><h3>Flight, in three elements, column formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, column formation, FALL IN">Practice</button></article>
         <article><div><span class="category">Formation</span><h3>FALL OUT</h3><p>In this simulator, halted personnel leave formation while the commander remains. Use a FALL IN command to reform.</p></div><button data-practice="FALL OUT">Practice</button></article>
       </div>
-      <p class="guide-caution">The prototype currently models overall command outcomes. It does not yet animate individual footwork, cadence, or every required execution detail.</p>
+      <p class="guide-caution">The simulator animates marching steps, arm swing, halt, facing, salutes and repositioning. These are simplified visualizations, not a complete model of official footwork or cadence.</p>
     </section>
 
     <section class="guide-section" id="guide-structure" hidden>
@@ -505,11 +505,11 @@ render();
     <section class="guide-section" id="guide-personnel" hidden>
       <h2>Personnel and Positions</h2>
       <div class="guide-grid">
-        <article class="guide-card"><h3>Flight Commander</h3><p>Shown as a distinct figure in the simulator. The uploaded prototype labels the figure but does not define its official post or full responsibilities.</p></article>
-        <article class="guide-card"><h3>Guide</h3><p>The simulator currently displays “Guide / Guidon Bearer” together. The uploaded file does not establish whether these are the same role or define the Guide's official position.</p></article>
-        <article class="guide-card"><h3>Guidon Bearer</h3><p>A guidon is depicted beside the combined Guide / Guidon Bearer figure. The exact post and relationship to the Guide require confirmation from the official reference and Detachment 330 guidance.</p></article>
+        <article class="guide-card"><h3>Flight Commander</h3><p>CC faces the flight at initial fall-in and can move to the rear two-thirds marching post in a halted column.</p></article>
+        <article class="guide-card"><h3>Guide</h3><p>No separate Guide marker is modeled. GB represents the Guidon Bearer; official distinctions require reference verification.</p></article>
+        <article class="guide-card"><h3>Guidon Bearer</h3><p>GB carries a gold guidon on the right, repositions during formation changes, and does not salute in the current model.</p></article>
         <article class="guide-card"><h3>Element Leaders</h3><p>The first person marker in each of the three displayed elements is visually distinguished as that element's leader. Exact official positions and duties need source verification.</p></article>
-        <article class="guide-card"><h3>Flight Members</h3><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
+        <article class="guide-card"><h3>Deputy Flight Commander</h3><p>DC occupies the designated deputy position in the simulator’s line and column layouts.</p></article><article class="guide-card"><h3>Flight Members</h3><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
         <article class="guide-card"><h3>Flight Sergeant</h3><p>Not separately represented in the uploaded simulator layout. Its post and responsibilities should be added only after checking the authoritative reference.</p><span class="status-tag">Reference verification needed</span></article>
       </div>
     </section>
