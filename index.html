@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 2.8</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 2.9</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 2.8</p>
+  <p>Detachment 330 concept prototype · Version 2.9</p>
 </header>
 <main>
 <section class="panel">
@@ -241,7 +241,7 @@ function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.
 function populate(canvas,formation,live){
  for(const [id,label] of people){
   let node=canvas.querySelector('[data-person-id="'+id+'"]');
-  if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L115 43 L77 25"/><circle class="hand" cx="77" cy="25" r="5"/></g></svg></span><small>'+label+'</small>';node.title=label;canvas.appendChild(node);}
+  if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><circle class="hand" cx="74" cy="26" r="5"/></g></svg></span><small>'+label+'</small>';node.title=label;canvas.appendChild(node);}
   const out=live&&state.fallenOut&&id!=='cc';
   const [x,y]=live&&id==='cc'&&formation==='column'?(state.pivoted?(state.ccRear?[0,0]:layouts.line.cc):(state.ccRear?layouts.column.cc:[2,-.65])):out?scattered[id]:(live&&state.pivoted?(id==='guidon'?[3,3]:layouts.line[id]):layouts[formation][id]);
   const target=live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
@@ -713,9 +713,9 @@ render();
 <script>
 (()=>{
  const canvas=document.getElementById('formationCanvas');
- const poses={saluting:[[100,60,100,61,100,62],[100,60,116,52,115,38],[100,60,115,43,77,25]],'rear-left':[[30,60,30,61,30,62],[30,60,24,82,32,94],[30,60,30,83,73,94]],'rear-right':[[100,60,100,61,100,62],[100,60,106,82,98,94],[100,60,100,83,57,94]]};
+ const poses={saluting:[[100,60,100,61,100,62],[100,60,108,52,106,38],[100,60,106,43,82,30]],'rear-left':[[30,60,30,61,30,62],[30,60,24,82,32,94],[30,60,30,83,73,94]],'rear-right':[[100,60,100,61,100,62],[100,60,106,82,98,94],[100,60,100,83,57,94]]};
  const active=new WeakMap();
- function draw(path,hand,v){path.setAttribute('d',`M${v[0]} ${v[1]} L${v[2]} ${v[3]} L${v[4]} ${v[5]}`);hand.setAttribute('cx',v[4]);hand.setAttribute('cy',v[5]);}
+ function draw(path,hand,v){path.setAttribute('d',`M${v[0]} ${v[1]} L${v[2]} ${v[3]} L${v[4]} ${v[5]}`);const dx=v[4]-v[2],dy=v[5]-v[3],len=Math.hypot(dx,dy)||1;const ext=path.parentNode.classList.contains('saluting')?Math.min(9,Math.hypot(dx,dy)*.45):0;hand.setAttribute('cx',v[4]+dx/len*ext);hand.setAttribute('cy',v[5]+dy/len*ext);}
  function animate(node,groupName,on,delay){
  const group=node.querySelector('.'+groupName);if(!group)return;
  const old=active.get(group);if(old)cancelAnimationFrame(old.frame);
