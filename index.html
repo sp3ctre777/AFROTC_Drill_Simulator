@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.48</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.49</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.48</p>
+  <p>Detachment 330 concept prototype · Version 3.49</p>
 </header>
 <main>
 <section class="panel">
@@ -461,7 +461,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.48 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.49 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -981,4 +981,59 @@ render();
 #simulatorView main > section.panel #execute{background:#536b80;color:#fff;border:1px solid #70869b}
 #simulatorView main > section.panel #commandInput{background:#fff;color:#26313b;border-color:#adb8c2}
 #simulatorView main > section.panel .feedback:not(.good):not(.bad){background:#354b64;color:#edf1f5;border-color:#465d76}
-</style></body></html>
+</style><style>
+/* v3.49: responsive presentation only */
+.mobile-ref-toggle{display:none}
+@media(max-width:900px){
+#simulatorView main{grid-template-columns:minmax(0,1fr)}
+#simulatorView main>.panel{min-width:0}
+#guideView .guide-tab{min-width:0;white-space:normal}
+}
+@media(max-width:650px){
+#simulatorView main{margin:12px auto;padding:0 8px;gap:12px}
+#simulatorView main>.panel{padding:10px}
+#simulatorView .formation-field{height:auto;min-height:0;padding:6px;gap:12px}
+#simulatorView #formationCanvas{width:min(100%,360px);height:auto;aspect-ratio:1;min-height:0;flex:0 0 auto;box-sizing:border-box;margin:12px auto}
+#simulatorView .simulation-dock{max-width:100%;padding:8px}
+#simulatorView .simulation-dock .controls{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#simulatorView #rotateView{grid-column:1/-1}
+#simulatorView #commandInput{width:100%;box-sizing:border-box;font-size:16px}
+#simulatorView button,#guideView button,#homeView button{min-height:44px}
+#simulatorView .statusline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#simulatorView .pill{white-space:normal;overflow-wrap:anywhere}
+#simulatorView .formation-legend{gap:6px;padding:8px;font-size:11px}
+#simulatorView .mobile-ref-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:#354b64;color:#edf1f5;border:1px solid #465d76;margin:6px 0;padding:10px;text-align:left}
+#simulatorView .mobile-ref-toggle[aria-expanded=false]+.mobile-ref-content{display:none}
+#simulatorView .mobile-ref-heading{display:none}
+#simulatorView .command{min-width:0;overflow-wrap:anywhere}
+#simulatorView .command code{white-space:normal;min-width:0}
+#simulatorView .top-nav,#guideView .top-nav{padding:8px;gap:6px;flex-wrap:wrap}
+#simulatorView .top-nav button,#guideView .top-nav button{padding:8px 10px}
+#guideView .guide-wrap{padding:8px 8px 24px}
+#guideView .guide-header,#guideView .guide-section{padding:12px}
+#guideView .guide-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#guideView .formation-reference-grid{grid-template-columns:minmax(0,1fr)}
+#guideView .guide-card,#guideView .formation-reference-card{min-width:0}
+#guideView .command-guide-list summary{overflow-wrap:anywhere}
+}
+</style><script>
+(function(){
+ const sidebar=document.querySelector('#simulatorView aside.panel');
+ if(!sidebar)return;
+ const headings=Array.from(sidebar.querySelectorAll(':scope > h2')).slice(0,2);
+ headings.forEach((heading,i)=>{
+ const content=heading.nextElementSibling;
+ if(!content)return;
+ heading.classList.add('mobile-ref-heading');
+ const button=document.createElement('button');
+ button.type='button';button.className='mobile-ref-toggle';
+ button.setAttribute('aria-expanded','false');
+ content.id='mobile-reference-'+i;content.classList.add('mobile-ref-content');
+ button.setAttribute('aria-controls',content.id);
+ const label=document.createElement('span');label.textContent=i===0?'Personnel':'Command reference';
+ const arrow=document.createElement('span');arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');
+ button.append(label,arrow);heading.after(button);
+ button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));arrow.textContent=open?'⌃':'⌄';});
+ });
+})();
+</script></body></html>
