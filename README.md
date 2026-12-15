@@ -1,10 +1,43 @@
 # DET330-AFROTC-Drill-Simulator
 Interactive AFROTC Flight Commander Drill Training Simulator
 
-## Launch simulator
+## Version history — newest first
 
-- [Current version](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/)
-- [Golden Version 3.37 — approved stable version](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/golden-v3.37.html)
-  - Includes line and column formations, animated drill commands, camera controls, CC Rear 2/3, and formation guide.
+### Version 3.48 — Aesthetic Remark
+[Launch current simulator](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/)
 
-Golden Version 3.37 is preserved separately from ongoing development. [Backup branch](https://github.com/sp3ctre777/DET330-AFROTC-Drill-Simulator/tree/golden-v3.37).
+- **Simulator interface**
+  - v3.48 — Matching Tactical Navy simulation panel, status tiles and controls.
+  - v3.47 — Navy sidebar, color-coded personnel directory and raised command tiles.
+  - v3.46–3.45 — White Personnel Key, formation grid and guide diagrams.
+  - v3.44–3.40 — Cloud Silver outer background, navy navigation and refined steel-gray theme.
+- **Guide**
+  - v3.47 — Tactical Navy theme, icon tabs, side-by-side formations, expandable command cards and compact personnel directory.
+  - Existing Command Structure tab, explanations and Practice buttons retained.
+- **Preserved**
+  - Golden personnel artwork, formations, animations, command behavior and original Main Menu.
+
+### Version 3.37 — Golden Version
+[Launch approved stable version](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/golden-v3.37.html) · [Backup branch](https://github.com/sp3ctre777/DET330-AFROTC-Drill-Simulator/tree/golden-v3.37)
+
+- **Personnel and formations**
+  - v3.37 — Unlabeled detail personnel for a cleaner live formation.
+  - Ten-person roster: CC, GB, DC, three element leaders and four detail personnel.
+  - Line and column formations, animated fall-in and randomized fall-out groups.
+- **Movement and drill**
+  - v3.33 — Faster CC movement to the rear two-thirds marching post.
+  - Animated marching, arm swing, halt, facing movements, guidon repositioning, salutes and parade rest.
+  - Attention, At Ease, Rest, Rear 2/3 and formation commands.
+- **Camera and simulation**
+  - Automatic camera alignment on initial march, manual Rotate View and return to line perspective.
+  - Moving ground grid during marching; command input, status, feedback, history and reset controls.
+- **Training reference**
+  - v3.35–3.34 — Guide personnel artwork aligned with simulator; square formation diagrams.
+  - v3.8 — Updated command descriptions, personnel roles and camera guidance.
+  - Main Menu, Simulator and Guide, including command practice and accuracy notes.
+
+Golden Version 3.37 is preserved separately from ongoing development.
+
+## Experimental concepts
+
+- Three-quarter camera view with cardinal-direction markers: preview only; not implemented in the simulator.
