@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.46</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.47</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.46</p>
+  <p>Detachment 330 concept prototype · Version 3.47</p>
 </header>
 <main>
 <section class="panel">
@@ -128,7 +128,8 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
   </div>
 </section>
 <aside class="panel">
-  <h2>Command reference</h2>
+  <h2>♟ Personnel</h2><div class="tac-directory"><div class="tac-role cc"><i class="tac-art" aria-hidden="true"></i><b>CC</b><span>Flight Commander</span></div><div class="tac-role gb"><i class="tac-art" aria-hidden="true"></i><b>GB</b><span>Guidon Bearer</span></div><div class="tac-role dc"><i class="tac-art" aria-hidden="true"></i><b>DC</b><span>Deputy Commander</span></div><div class="tac-role el"><i class="tac-art" aria-hidden="true"></i><b>EL</b><span>Element Leader</span></div><div class="tac-role dt"><i class="tac-art" aria-hidden="true"></i><b>DT</b><span>Detail</span></div></div>
+  <h2>› Command reference</h2>
   <div class="command-list">
     <div class="command"><code>Flight, ATTENTION</code><span>Attention</span></div>
     <div class="command"><code>Present, ARMS</code><span>Salute</span></div><div class="command"><code>Order, ARMS</code><span>Lower salute</span></div>
@@ -460,14 +461,14 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.46 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.47 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
-      <button class="guide-tab active" data-guide="formations">Formations</button>
-      <button class="guide-tab" data-guide="commands">Commands</button>
-      <button class="guide-tab" data-guide="structure">Command Structure</button>
-      <button class="guide-tab" data-guide="personnel">Personnel</button>
+      <button class="guide-tab active" data-guide="formations"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Formations</span></button>
+      <button class="guide-tab" data-guide="commands"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span>Commands</span></button>
+      <button class="guide-tab" data-guide="structure"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v16M3 4h5l4 2 4-2h5v15h-5l-4 2-4-2H3z"/></svg><span>Command Structure</span></button>
+      <button class="guide-tab" data-guide="personnel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5v2"/></svg><span>Personnel</span></button>
     </nav>
 
     <section class="guide-section" id="guide-formations">
@@ -491,18 +492,18 @@ render();
       <h2>Drill Commands</h2>
       <p>These are the commands supported by the current simulator. The descriptions below summarize the prototype's modeled response, not a complete official execution procedure.</p>
       <div class="command-guide-list">
-        <article><div><span class="category">Attention and Rest</span><h3>Flight, ATTENTION</h3><p>The prototype sets the flight's position to Attention and movement to Halted.</p></div><button data-practice="Flight, ATTENTION">Practice</button></article>
-        <article><div><span class="category">Salutes</span><h3>Present, ARMS</h3><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p></div><button data-practice="Present, ARMS">Practice</button></article><article><div><span class="category">Salutes</span><h3>Order, ARMS</h3><p>Commander lowers salute first, then the flight.</p></div><button data-practice="Order, ARMS">Practice</button></article><article><div><span class="category">Attention and Rest</span><h3>Parade, REST</h3><p>When halted, flight members step left and place hands behind their backs; CC remains at Attention and GB retains the guidon.</p></div><button data-practice="Parade, REST">Practice</button></article>
-        <article><div><span class="category">Attention and Rest</span><h3>AT EASE</h3><p>The prototype changes the flight's position to At Ease when halted.</p></div><button data-practice="AT EASE">Practice</button></article>
-        <article><div><span class="category">Attention and Rest</span><h3>REST</h3><p>The prototype changes the flight's position to Rest when halted.</p></div><button data-practice="REST">Practice</button></article>
-        <article><div><span class="category">Facing Movements</span><h3>Right, FACE</h3><p>From halted line at Attention, the flight pivots right into column; GB repositions while the camera stays fixed.</p></div><button data-practice="Right, FACE">Practice</button></article>
-        <article><div><span class="category">Facing Movements</span><h3>Left, FACE</h3><p>From a pivoted column, the flight pivots left and GB repositions before the camera returns to line view.</p></div><button data-practice="Left, FACE">Practice</button></article>
-        <article><div><span class="category">Facing Movements</span><h3>About, FACE</h3><p>Modeled as a 180-degree turn from the current heading.</p></div><button data-practice="About, FACE">Practice</button></article>
-        <article><div><span class="category">Commander Positioning</span><h3>Rear 2/3</h3><p>Move CC to the marching post from a halted column.</p></div><button data-practice="Rear 2/3">Practice</button></article><article><div><span class="category">Marching Movements</span><h3>Forward, MARCH</h3><p>Requires column at Attention. The first march after Right Face aligns the camera; later marches retain the view. Rotate View manually aligns it.</p></div><button data-practice="Forward, MARCH">Practice</button></article>
-        <article><div><span class="category">Halt</span><h3>Flight, HALT</h3><p>Stops marching with a finishing foot animation and retains the column view.</p></div><button data-practice="Flight, HALT">Practice</button></article>
-        <article><div><span class="category">Formation</span><h3>Flight, in three elements, line formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, line formation, FALL IN">Practice</button></article>
-        <article><div><span class="category">Formation</span><h3>Flight, in three elements, column formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, column formation, FALL IN">Practice</button></article>
-        <article><div><span class="category">Formation</span><h3>FALL OUT</h3><p>In this simulator, halted personnel leave formation while the commander remains. Use a FALL IN command to reform.</p></div><button data-practice="FALL OUT">Practice</button></article>
+        <article><details><summary><span class="category">Attention and Rest</span><strong>Flight, ATTENTION</strong></summary><div class="tac-explanation"><p>The prototype sets the flight's position to Attention and movement to Halted.</p><button data-practice="Flight, ATTENTION">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Salutes</span><strong>Present, ARMS</strong></summary><div class="tac-explanation"><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p><button data-practice="Present, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Salutes</span><strong>Order, ARMS</strong></summary><div class="tac-explanation"><p>Commander lowers salute first, then the flight.</p><button data-practice="Order, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Attention and Rest</span><strong>Parade, REST</strong></summary><div class="tac-explanation"><p>When halted, flight members step left and place hands behind their backs; CC remains at Attention and GB retains the guidon.</p><button data-practice="Parade, REST">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Attention and Rest</span><strong>AT EASE</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to At Ease when halted.</p><button data-practice="AT EASE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Attention and Rest</span><strong>REST</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to Rest when halted.</p><button data-practice="REST">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Facing Movements</span><strong>Right, FACE</strong></summary><div class="tac-explanation"><p>From halted line at Attention, the flight pivots right into column; GB repositions while the camera stays fixed.</p><button data-practice="Right, FACE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Facing Movements</span><strong>Left, FACE</strong></summary><div class="tac-explanation"><p>From a pivoted column, the flight pivots left and GB repositions before the camera returns to line view.</p><button data-practice="Left, FACE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Facing Movements</span><strong>About, FACE</strong></summary><div class="tac-explanation"><p>Modeled as a 180-degree turn from the current heading.</p><button data-practice="About, FACE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Commander Positioning</span><strong>Rear 2/3</strong></summary><div class="tac-explanation"><p>Move CC to the marching post from a halted column.</p><button data-practice="Rear 2/3">Practice</button></div></details></article><article><details><summary><span class="category">Marching Movements</span><strong>Forward, MARCH</strong></summary><div class="tac-explanation"><p>Requires column at Attention. The first march after Right Face aligns the camera; later marches retain the view. Rotate View manually aligns it.</p><button data-practice="Forward, MARCH">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Halt</span><strong>Flight, HALT</strong></summary><div class="tac-explanation"><p>Stops marching with a finishing foot animation and retains the column view.</p><button data-practice="Flight, HALT">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Formation</span><strong>Flight, in three elements, line formation, FALL IN</strong></summary><div class="tac-explanation"><p>Walk to assigned positions and assume Attention.</p><button data-practice="Flight, in three elements, line formation, FALL IN">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Formation</span><strong>Flight, in three elements, column formation, FALL IN</strong></summary><div class="tac-explanation"><p>Walk to assigned positions and assume Attention.</p><button data-practice="Flight, in three elements, column formation, FALL IN">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Formation</span><strong>FALL OUT</strong></summary><div class="tac-explanation"><p>In this simulator, halted personnel leave formation while the commander remains. Use a FALL IN command to reform.</p><button data-practice="FALL OUT">Practice</button></div></details></article>
       </div>
       <p class="guide-caution">The simulator animates marching steps, arm swing, halt, facing, salutes and repositioning. These are simplified visualizations, not a complete model of official footwork or cadence.</p>
     </section>
@@ -520,11 +521,11 @@ render();
     <section class="guide-section" id="guide-personnel" hidden>
       <h2>Personnel and Positions</h2>
       <div class="guide-grid">
-        <article class="guide-card"><h3>Flight Commander</h3><p>CC faces the flight at initial fall-in and can move to the rear two-thirds marching post in a halted column.</p></article>
+        <article class="guide-card"><div class="tac-role cc"><i class="tac-art" aria-hidden="true"></i><b>CC</b><span>Flight Commander</span></div><p>CC faces the flight at initial fall-in and can move to the rear two-thirds marching post in a halted column.</p></article>
         <article class="guide-card"><h3>Guide</h3><p>No separate Guide marker is modeled. GB represents the Guidon Bearer; official distinctions require reference verification.</p></article>
-        <article class="guide-card"><h3>Guidon Bearer</h3><p>GB carries a gold guidon on the right, repositions during formation changes, and does not salute in the current model.</p></article>
-        <article class="guide-card"><h3>Element Leaders</h3><p>The first person marker in each of the three displayed elements is visually distinguished as that element's leader. Exact official positions and duties need source verification.</p></article>
-        <article class="guide-card"><h3>Deputy Flight Commander</h3><p>DC occupies the designated deputy position in the simulator’s line and column layouts.</p></article><article class="guide-card"><h3>Flight Members</h3><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
+        <article class="guide-card"><div class="tac-role gb"><i class="tac-art" aria-hidden="true"></i><b>GB</b><span>Guidon Bearer</span></div><p>GB carries a gold guidon on the right, repositions during formation changes, and does not salute in the current model.</p></article>
+        <article class="guide-card"><div class="tac-role el"><i class="tac-art" aria-hidden="true"></i><b>EL</b><span>Element Leaders</span></div><p>The first person marker in each of the three displayed elements is visually distinguished as that element's leader. Exact official positions and duties need source verification.</p></article>
+        <article class="guide-card"><div class="tac-role dc"><i class="tac-art" aria-hidden="true"></i><b>DC</b><span>Deputy Flight Commander</span></div><p>DC occupies the designated deputy position in the simulator’s line and column layouts.</p></article><article class="guide-card"><div class="tac-role dt"><i class="tac-art" aria-hidden="true"></i><b>DT</b><span>Flight Members</span></div><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
         <article class="guide-card"><h3>Flight Sergeant</h3><p>Not separately represented in the uploaded simulator layout. Its post and responsibilities should be added only after checking the authoritative reference.</p><span class="status-tag">Reference verification needed</span></article>
       </div>
     </section>
@@ -943,4 +944,31 @@ render();
 #simulatorView .top-nav button[data-view="simulator"],#guideView .top-nav button[data-view="guide"]{background:#36536d;color:#fff;border:2px solid #d1bd8d}
 #simulatorView .top-nav button:hover,#guideView .top-nav button:hover{background:#47647e;transform:translateY(-1px)}
 #simulatorView .top-nav button:focus-visible,#guideView .top-nav button:focus-visible{outline:3px solid #e1c88f;outline-offset:2px}
+</style><style>
+#simulatorView aside.panel,#guideView .guide-section{background:#23364e;color:#edf1f5;border:1px solid #465d76;border-radius:14px;padding:18px}
+#simulatorView aside.panel h2,#guideView .guide-section h2{color:#fff;border-bottom:1px solid #536b80;padding-bottom:9px}
+#simulatorView aside.panel .note,#simulatorView aside.panel .log,#simulatorView aside.panel .command span{color:#c1cdd9}
+#simulatorView aside.panel .command{background:#354b64;border:1px solid #465d76;border-radius:8px;padding:9px;box-shadow:0 2px 3px #101d3329;align-items:center}
+#simulatorView aside.panel .command code{color:#edf1f5;overflow-wrap:anywhere}
+#simulatorView aside.panel .command:after{content:"›";color:#b7c5d6}
+#simulatorView aside.panel .log{background:#17283d;border-color:#465d76}
+.tac-directory{display:grid;gap:5px;margin-bottom:18px}
+.tac-role{--role:#c1c7ce;display:flex;align-items:center;gap:9px;border-left:3px solid var(--role);padding:3px 8px;color:#edf1f5;font-size:13px}
+.tac-role.cc{--role:#b7c5d6}.tac-role.gb{--role:#e1b95b}.tac-role.dc{--role:#7fd0ef}.tac-role.el{--role:#9cbce0}
+.tac-role b{color:var(--role);min-width:24px}.tac-art{width:36px;height:34px;flex:none;background:var(--sprite-person) center/contain no-repeat}.tac-role.cc .tac-art{background-image:var(--sprite-cc)}.tac-role.gb .tac-art{background-image:var(--sprite-gb)}
+#guideView .guide-header{background:#17283d}
+#guideView .guide-tabs{background:#23364e;padding:8px;border-radius:10px}
+#guideView .guide-tab{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:#354b64;color:#edf1f5}
+#guideView .guide-tab svg{width:22px;height:22px}#guideView .guide-tab.active{background:#465d76;color:#e1c88f}
+#guideView .guide-section .guide-card,#guideView .command-guide-list article,#guideView .formation-reference-card{background:#354b64;border-color:#465d76;color:#edf1f5}
+#guideView .guide-section h3{color:#fff}#guideView .guide-card p,#guideView .command-guide-list p{color:#edf1f5}
+#guideView .command-guide-list article{display:block;padding:0}
+#guideView details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;color:#e1c88f}
+#guideView details summary::-webkit-details-marker{display:none}#guideView details summary:after{content:"⌄";margin-left:auto}#guideView details[open] summary:after{content:"⌃"}
+#guideView .tac-explanation{background:#23364e;border-radius:8px;margin:0 10px 10px;padding:12px}
+#guideView .tac-explanation button{margin-top:8px}
+#guideView #guide-personnel .guide-grid{grid-template-columns:1fr;gap:6px}
+#guideView #guide-personnel .guide-card{background:#23364e;padding:8px 10px}
+#guideView #guide-personnel .guide-card p{margin-left:60px;color:#cbd6e3}
+#guideView .mini-formation{background-color:#fff}
 </style></body></html>
