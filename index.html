@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.33</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.34</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.33</p>
+  <p>Detachment 330 concept prototype · Version 3.34</p>
 </header>
 <main>
 <section class="panel">
@@ -460,7 +460,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.33 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.34 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -858,4 +858,62 @@ render();
 /* v3.32: boots extend beyond the opaque torso at full stride */
 #formationCanvas .walking .step-foot{height:43%;width:11%;top:50%;z-index:0}
 #formationCanvas .walking .step-foot b{height:30%;bottom:-5%;background:#101010;width:116%}
+</style><style>
+.mini-formation .sprite-person{width:18%;height:18%;transition:left var(--walk-duration,700ms) linear,top var(--walk-duration,700ms) linear;}
+.mini-formation .sprite-art{position:relative;}
+.mini-formation .sprite-person small{transform:rotate(calc(-1 * var(--camera-rotation,0deg)));transition:transform .65s ease;}
+.mini-formation .sprite-art{isolation:isolate;}
+.mini-formation .step-foot{display:none;position:absolute;top:42%;width:9%;height:17%;border:0;border-radius:40%;background:#174571;z-index:-1;transform-origin:center;}
+.mini-formation .step-foot.left{left:39%;}.mini-formation .step-foot.right{right:39%;}
+.mini-formation .step-foot b{position:absolute;top:-5%;left:-10%;width:120%;height:55%;border-radius:48% 48% 30% 30%;background:#172334;}
+.mini-formation .cc .step-foot{background:#252c36;}
+.mini-formation .sprite-art{background:none!important;isolation:isolate;--body:var(--sprite-person);--torso:var(--torso-person);}
+.mini-formation .cc .sprite-art{--body:var(--sprite-cc);--torso:var(--torso-cc)}
+.mini-formation .guidon .sprite-art{--body:var(--sprite-gb);--torso:var(--torso-gb)}
+.mini-formation .sprite-art::after{content:"";position:absolute;inset:0;background:var(--body) center/contain no-repeat;z-index:3;pointer-events:none;}
+.mini-formation .step-foot{z-index:0;top:42%;height:16%;width:8%;}
+.mini-formation .swing-arm{display:none;position:absolute;top:37%;width:14%;height:25%;border-radius:38%;background:linear-gradient(90deg,#174f85,#083663);border:1px solid #142b48;z-index:1;}
+.mini-formation .swing-arm.left{left:12%}.mini-formation .swing-arm.right{right:12%}
+.mini-formation .guidon .swing-arm.right{display:none;}
+.mini-formation .sprite-art::after{background-image:var(--torso);}
+.mini-formation .swing-arm{display:block;top:42%;height:10%;width:22%;border-radius:40%;z-index:2;transition:transform .32s ease;}
+.mini-formation .swing-arm.left{left:10%;transform-origin:95% 50%;}
+.mini-formation .swing-arm.right{right:10%;transform-origin:5% 50%;}
+.mini-formation .guidon .swing-arm.right{display:none;}
+.mini-formation .swing-arm{top:46%;width:10%;height:23%;border-radius:45%;transform-origin:50% 12%;z-index:2;}
+.mini-formation .swing-arm.left{left:25%;transform-origin:50% 12%;}
+.mini-formation .swing-arm.right{right:25%;transform-origin:50% 12%;}
+.mini-formation .cc .swing-arm{background:#222b36;}
+.mini-formation .guidon .swing-arm.right{display:none;}
+.mini-formation .swing-arm{top:49%;width:10%;height:23%;border-radius:45%;transform-origin:50% 0%;transform:scaleY(.22);transition:transform .32s ease;z-index:2;}
+.mini-formation .swing-arm.left{left:25%;transform-origin:50% 0%}.mini-formation .swing-arm.right{right:25%;transform-origin:50% 0%}
+.mini-formation .guidon .swing-arm.right{display:none}
+.mini-formation .pose-limbs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+.mini-formation .pose-limbs g{opacity:0;transition:opacity .18s ease}
+.mini-formation .pose-limbs path{stroke:#174f85;stroke-width:20}
+.mini-formation .pose-limbs .hand{r:7px;fill:#bfc5cb;stroke:#142b48;stroke-width:1}
+.mini-formation .swing-arm.left{left:19%}.mini-formation .swing-arm.right{right:19%}
+.mini-formation .pose-limbs g{transition:none;opacity:0}
+.mini-formation .pose-limbs{z-index:2}
+.mini-formation .step-foot{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mini-formation .anatomy{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.mini-formation .anatomy .shoulders rect{fill:#174f85;stroke:none}
+.mini-formation .anatomy .body-core ellipse{fill:#e1e5e8;stroke:#202936;stroke-width:1.5}
+.mini-formation .anatomy .head-core ellipse{fill:#174f85;stroke:#142b48;stroke-width:1.5}
+.mini-formation .cc .anatomy .shoulders rect{fill:#080b10}
+.mini-formation .cc .anatomy .body-core ellipse{fill:#666;stroke:#202936;cx:65;cy:46;rx:19;ry:25}
+.mini-formation .cc .anatomy .head-core ellipse{fill:#080b10;stroke:#202936;cx:65;cy:62;rx:27;ry:27}
+.mini-formation .step-foot{top:44%;height:16%;width:8%;z-index:0}
+.mini-formation .step-foot.left{left:41%}
+.mini-formation .step-foot.right{right:41%}
+.mini-formation .step-foot{top:44%;height:12%;width:9%;background:transparent;z-index:0}
+.mini-formation .step-foot b{inset:0;width:100%;height:100%;border-radius:48%;background:#172334}
+.mini-formation .step-foot.left{left:40%}
+.mini-formation .step-foot.right{right:40%}
+.mini-formation{aspect-ratio:1;height:auto;width:100%;max-width:330px;background-color:#fbfcfe;background-image:linear-gradient(#dce3eb66 1px,transparent 1px),linear-gradient(90deg,#dce3eb66 1px,transparent 1px);background-size:6% 6%;overflow:visible}
+.mini-formation .sprite-person{width:18%;height:18%;transition:none!important}
+.mini-formation .sprite-art{position:relative;transition:none!important}
+.mini-formation .sprite-art::after{background-image:var(--torso)!important}
+.mini-formation .anatomy,.mini-formation .pose-limbs,.mini-formation .step-foot{display:none!important}
+.mini-formation .sprite-person small{font-size:9px;transform:none}
 </style></body></html>
