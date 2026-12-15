@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.22</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.23</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.22</p>
+  <p>Detachment 330 concept prototype · Version 3.23</p>
 </header>
 <main>
 <section class="panel">
@@ -445,7 +445,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.22 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.23 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -811,4 +811,8 @@ render();
 #formationCanvas .parade-pose:not(.guidon) .sprite-art::before{transform-origin:50% 50%;animation:paradeSnap .16s cubic-bezier(.2,.85,.3,1) both}
 @keyframes paradeSnap{from{transform:scaleY(.15);opacity:0}25%{opacity:1}to{transform:scaleY(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#formationCanvas .parade-pose:not(.guidon) .sprite-art::before{animation:none}}
+</style><style>
+#formationCanvas .guidon.parade-pose .pose-limbs,#formationCanvas .guidon.parade-pose .swing-arm{display:none!important}
+#formationCanvas .guidon.parade-pose .sprite-art::before{content:"";display:block!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 120'%3E%3Cg fill='%23172334'%3E%3Cellipse cx='57' cy='83' rx='9' ry='6'/%3E%3Cellipse cx='73' cy='83' rx='9' ry='6'/%3E%3C/g%3E%3Cpath d='M28 69 L48 69 L65 84 L65 89 Q58 89 51 85 Z' fill='%23174f85' stroke='%23142b48' stroke-width='1'/%3E%3C/svg%3E")!important;transform-origin:50% 50%;animation:paradeSnap .16s cubic-bezier(.2,.85,.3,1) both}
+@media(prefers-reduced-motion:reduce){#formationCanvas .guidon.parade-pose .sprite-art::before{animation:none}}
 </style></body></html>
