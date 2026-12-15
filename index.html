@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.40</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.41</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.40</p>
+  <p>Detachment 330 concept prototype · Version 3.41</p>
 </header>
 <main>
 <section class="panel">
@@ -460,7 +460,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.40 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.41 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -924,18 +924,18 @@ render();
 .mini-formation .sprite-art::before{content:none!important}
 </style><style>#formationCanvas .sprite-person.d1 small,#formationCanvas .sprite-person.d2 small,#formationCanvas .sprite-person.d3 small,#formationCanvas .sprite-person.d4 small{visibility:hidden}</style><style>
 /* Simulator and Guide only; Main Menu retains its original design. */
-#simulatorView,#guideView{background:#e4e7e9;color:#26313b;--paper:#e4e7e9;--line:#c9cfd5;--ink:#26313b;--muted:#56616c;--blue:#365a78}
-#simulatorView header,#guideView .guide-header{background:#101d33;color:#f0f2f4;border-bottom-color:#b49a60}
-#simulatorView .panel,#guideView .guide-card,#guideView .command-guide-list article,#guideView .formation-reference-card{background:#eef0f2;border-color:#c9cfd5}
-#simulatorView .field{background:linear-gradient(#e8ebed,#dfe3e6)}
-#simulatorView .formation-legend,#guideView .mini-formation{background-color:#e5e8eb;border-color:#c9cfd5}
+#simulatorView,#guideView{background:#d5d8da;color:#26313b;--paper:#d5d8da;--line:#c9cfd5;--ink:#26313b;--muted:#56616c;--blue:#536b80}
+#simulatorView header,#guideView .guide-header{background:#23364e;color:#e2e6eb;border-bottom-color:#a99a78}
+#simulatorView .panel,#guideView .guide-card,#guideView .command-guide-list article,#guideView .formation-reference-card{background:#e0e2e4;border-color:#c9cfd5}
+#simulatorView .field{background:linear-gradient(#dadddf,#d3d7da)}
+#simulatorView .formation-legend,#guideView .mini-formation{background-color:#d9dde0;border-color:#c9cfd5}
 #simulatorView h2,#guideView h2,#guideView h3{color:#182e49}
-#simulatorView input{background:#eff1f2;color:#26313b;border-color:#adb8c2}
-#simulatorView button.secondary,#guideView button.secondary,#guideView .guide-tab,#simulatorView .pill{background:#d6dde3;color:#30465b}
-#simulatorView #rotateView,#simulatorView #execute,#guideView .guide-tab.active{background:#365a78;color:white}
+#simulatorView input{background:#e2e5e7;color:#26313b;border-color:#adb8c2}
+#simulatorView button.secondary,#guideView button.secondary,#guideView .guide-tab,#simulatorView .pill{background:#cbd2d8;color:#30465b}
+#simulatorView #rotateView,#simulatorView #execute,#guideView .guide-tab.active{background:#536b80;color:white}
 #simulatorView .feedback{background:#dce2e7;color:#344552}
 #simulatorView .feedback.good{background:#dce9e0;color:#286347}
 #simulatorView .feedback.bad{background:#eedfe0;color:#963d42}
 #guideView .guide-notice,#guideView .guide-caution{background:#eae4d7;color:#63502b}
 #simulatorView .command,#simulatorView .log div{border-bottom-color:#d4d9de}
-</style></body></html>
+</style><style>#simulatorView .field.formation-field:before{background-image:linear-gradient(to right,#89939d28 1px,transparent 1px),linear-gradient(to bottom,#89939d28 1px,transparent 1px)}#guideView .mini-formation{background:#d9dde0}#simulatorView .panel,#guideView .guide-card{box-shadow:none}</style></body></html>
