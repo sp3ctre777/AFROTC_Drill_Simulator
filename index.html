@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.52</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.53</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -59,26 +59,11 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 </style></head>
 <body>
 <section id="homeView" class="app-view home-screen">
-  <div class="home-content">
-    <div class="crest">✦</div>
-    <p class="eyebrow">AFROTC TRAINING PLATFORM</p>
-    <h1>AFROTC Flight Commander<br>Drill Simulator</h1>
-    <p class="tagline">Learn. Practice. Command.</p>
-    <p class="home-description">Build your understanding of drill formations and commands, then put that knowledge into practice.</p>
-    <div class="home-actions">
-      <button class="home-card" data-view="simulator">
-        <span class="home-icon">➤</span>
-        <strong>SIMULATOR</strong>
-        <span>Command a flight and observe its response.</span>
-      </button>
-      <button class="home-card" data-view="guide">
-        <span class="home-icon">▤</span>
-        <strong>GUIDE</strong>
-        <span>Study formations, personnel positions, and drill commands.</span>
-      </button>
-    </div>
-    <p class="home-footnote">Detachment 330 concept prototype</p>
-  </div>
+<canvas id="menuScene" width="1100" height="690" aria-hidden="true"></canvas><div class="menu-shade"></div>
+<div class="menu-content"><div class="menu-brand">AIR FORCE ROTC<br>DETACHMENT 330</div><h1>FLIGHT<br>COMMANDER</h1><p class="menu-subtitle">DRILL SIMULATOR</p>
+<nav class="menu-nav" aria-label="Main menu"><button data-view="simulator">▷ &nbsp; Start Simulator</button><button data-view="guide">Drill Guide</button><button data-menu-dialog="settings">Settings</button><button data-menu-dialog="history">Version History</button><button data-menu-dialog="about">About</button></nav></div>
+<div class="menu-footer"><div>Designed &amp; Developed by<strong>Galia, Emmanuel III</strong></div><div>OLD LINE, STRONG LINE<br>V3.53</div></div>
+<dialog id="menuDialog"><h2 id="menuDialogTitle"></h2><div id="menuDialogBody"></div><button id="menuClose">Close</button></dialog>
 </section>
 
 <section id="simulatorView" class="app-view" hidden>
@@ -92,7 +77,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.52</p>
+  <p>Detachment 330 concept prototype · Version 3.53</p>
 </header>
 <main>
 <section class="panel">
@@ -469,7 +454,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.52 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.53 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -1051,5 +1036,48 @@ render();
  button.append(label,arrow);heading.after(button);
  button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));arrow.textContent=open?'⌃':'⌄';});
  });
+})();
+</script><style>
+#homeView:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:clamp(24px,5vw,76px);background:#101f32;color:white}
+#homeView[hidden]{display:none!important}
+#menuScene,#homeView .menu-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#menuScene{object-fit:cover}#homeView .menu-shade{background:linear-gradient(90deg,#071321 0%,#071321ed 23%,#07132170 49%,transparent 85%),linear-gradient(0deg,#071321df,transparent 25%)}
+#homeView .menu-content{position:relative;margin:auto 0;max-width:100%;padding-bottom:32px}
+#homeView .menu-brand{font-size:12px;letter-spacing:3px;color:#b6cde3}
+#homeView h1{font-size:clamp(38px,6vw,84px);line-height:.94;letter-spacing:-1.5px;margin:22px 0 8px;font-weight:900}
+#homeView .menu-subtitle{font-size:clamp(14px,2vw,24px);letter-spacing:4px;color:#a5c9ed;margin:0}
+#homeView .menu-nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:28px}
+#homeView .menu-nav button{background:none;border:0;border-left:3px solid transparent;border-radius:0;color:#c2d4e6;padding:12px 16px;text-align:left;width:min(270px,100%);font-size:17px;font-weight:600;box-shadow:none;transition:transform .2s,background .2s}
+#homeView .menu-nav button:first-child,#homeView .menu-nav button:hover,#homeView .menu-nav button:focus-visible{border-left-color:#a2d0ff;color:white;background:linear-gradient(90deg,#477fb966,transparent)}
+#homeView .menu-nav button:hover{transform:translateX(4px)}
+#homeView .menu-footer{display:flex;justify-content:space-between;align-items:end;gap:16px;font-size:11px;color:#a5bed5;margin-top:24px}#homeView .menu-footer strong{display:block;color:#e0eaf5;font-size:13px}#homeView .menu-footer>div:last-child{text-align:right;letter-spacing:1px}
+#menuDialog{color:#e0eaf5;background:#172d46;border:1px solid #6889aa;border-radius:12px;padding:24px;width:min(440px,90vw)}#menuDialog::backdrop{background:#071321bb}#menuDialog button{background:#365c82;color:white;margin-top:16px}#menuDialog a{color:#a5c9ed}
+@media(max-width:650px){#homeView:not([hidden]){justify-content:flex-start;padding:24px 20px}#menuScene{object-position:70% center}#homeView .menu-shade{background:linear-gradient(90deg,#071321ed,#07132155),linear-gradient(0deg,#071321dd,transparent)}#homeView .menu-footer{margin-top:auto}#homeView .menu-content{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){#homeView .menu-nav button{transition:none}}
+</style><script>
+(function(){
+const root=document.getElementById('homeView'),c=document.getElementById('menuScene'),g=c.getContext('2d'),bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;try{if(localStorage.getItem('detMenuMotion')==='off')motion=false}catch(e){}
+const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},poly=(p,col)=>{g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()},line=(x,y,a,b,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()},oval=(x,y,a,b,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()};
+let sky=g.createLinearGradient(0,0,0,480);sky.addColorStop(0,'#1c3856');sky.addColorStop(1,'#a3b9cc');rect(0,0,1100,690,sky);
+for(let i=0;i<15;i++)oval(50+i*85,70+Math.sin(i*1.8)*40,100,18,'#c6d7e411');
+rect(370,215,730,238,'#74889b');for(let i=0;i<20;i++)for(let j=0;j<12;j++)rect(370+i*40+(j%2)*10,220+j*18,36,15,'#8296a8');
+poly([[350,215],[750,75],[1100,215]],'#a5b9cb');poly([[390,205],[750,95],[1070,205]],'#718ba3');oval(750,155,20,20,'#bdcddb');oval(750,155,16,16,'#344e66');rect(385,213,715,26,'#c5d3df');g.font='bold 15px Georgia';g.textAlign='center';g.fillStyle='#314d65';g.fillText('ARMORY',750,231);
+for(let i=0;i<8;i++){let x=410+i*88;rect(x+15,250,52,185,'#293f54');rect(x+24,263,34,160,'#385169');line(x+41,263,x+41,423,2,'#69849c');line(x+24,320,x+58,320,2,'#69849c');let grad=g.createLinearGradient(x,0,x+26,0);grad.addColorStop(0,'#8099ae');grad.addColorStop(.35,'#d0dce6');grad.addColorStop(1,'#718ba1');rect(x,243,26,195,grad);rect(x-5,239,36,8,'#c5d3df');rect(x-5,433,36,8,'#b6c8d8')}
+for(let i=0;i<5;i++){rect(380-i*12,442+i*8,720+i*24,8,'#a3b7c8');rect(380-i*12,447+i*8,720+i*24,3,'#60798e')}
+for(let x of [350,1090]){rect(x-8,290,16,190,'#30495d');for(let j=0;j<30;j++)oval(x+Math.sin(j*2.4)*60,220+Math.cos(j*1.7)*70,34,28,j%2?'#2c4a60':'#3a5c71')}
+let ground=g.createLinearGradient(0,482,0,690);ground.addColorStop(0,'#748a9e');ground.addColorStop(1,'#354d63');rect(0,482,1100,208,ground);for(let i=0;i<7;i++)line(0,485+i*i*6,1100,485+i*i*6,1,'#a8becd33');for(let i=-5;i<6;i++)line(750,482,750+i*270,690,1,'#a8becd33');bg.getContext('2d').drawImage(c,0,0);
+function cadet(x,y,s,p,role){g.save();g.translate(x,y);g.scale(s,s);oval(-24,0,32,5,'#091b2b55');g.translate(0,-110+Math.cos(p*2)*.6);
+function leg(a,far){let h=.35*Math.sin(a),k=.48*Math.max(0,Math.cos(a)),kx=27*Math.sin(h),ky=27*Math.cos(h),fx=kx+27*Math.sin(h-k),fy=ky+27*Math.cos(h-k),col=far?'#20374e':'#36536f';line(0,52,kx,52+ky,11,col);line(kx,52+ky,fx,52+fy,9,col);poly([[fx-5,50+fy],[fx+4,50+fy],[fx+10,53+fy],[fx+10,57+fy],[fx-6,57+fy]],'#09121e')}
+function arm(a,far){let h=.4*Math.sin(a),ex=17*Math.sin(h),ey=17*Math.cos(h),hx=ex+17*Math.sin(h+.05),hy=ey+17*Math.cos(h+.05),col=far?'#365573':'#7196b8';line(0,15,ex,15+ey,8,col);line(ex,15+ey,hx,15+hy,7,col);oval(hx,15+hy,3,4,'#b9a99d')}
+leg(p+Math.PI,true);arm(p,true);leg(p,false);let uni=g.createLinearGradient(-12,0,12,0);uni.addColorStop(0,'#3d607f');uni.addColorStop(.5,'#83a5c3');uni.addColorStop(1,'#496d8e');poly([[-10,7],[8,7],[13,16],[9,52],[-9,52],[-12,16]],uni);line(-8,51,8,51,3,'#142436');line(7,12,9,43,1.4,'#294761');rect(3,20,7,7,'#587b9a');rect(3,17,7,1.4,'#d1dce7');oval(0,4,4,6,'#a99a90');oval(1,-7,8,10,'#b9aa9e');poly([[7,-10],[12,-5],[7,-3]],'#b9aa9e');oval(6,-8,.9,.7,'#273342');
+if(role==='CC'){oval(-1,-17,13,5,'#15273a');rect(-11,-17,22,5,'#263e57');poly([[7,-14],[17,-12],[15,-9],[7,-11]],'#09131e')}else{poly([[-10,-12],[-8,-22],[7,-18],[11,-12]],'#1a3049');line(-7,-20,8,-13,.8,'#8ba6bf')}
+if(role==='GB'){line(23,-42,23,94,2,'#c5d1dc');poly([[23,-49],[20,-41],[26,-41]],'#dce5ef');g.fillStyle='#285b88';g.beginPath();g.moveTo(25,-38);g.quadraticCurveTo(38,-41+Math.sin(p)*2,56,-37);g.lineTo(49,-27);g.lineTo(56,-17);g.quadraticCurveTo(38,-20,25,-17);g.closePath();g.fill();g.font='bold 6px Arial';g.fillStyle='white';g.fillText('330',39,-25);line(0,15,2,33,8,'#6489ac');line(2,33,21,31,7,'#7196b8');oval(23,31,4,4,'#b9a99d')}else arm(p+Math.PI,false);g.restore()}
+const roster=[['CC',0,3],['GB',3,0],['DC',1,3],['EL',1,1],['EL',2,1],['EL',3,1],['DT',1,2],['DT',2,2],['DT',2,3],['DT',3,2]];
+let t=7,last=0,raf=0;
+function draw(){let cycle=t%14,shift=-85+cycle*11;g.drawImage(bg,0,0);let people=roster.map(([role,file,rank])=>({x:850-rank*77+(file-1)*22+shift,y:595-(file-1)*43,s:1.02-(file-1)*.09,role}));g.globalAlpha=motion?Math.min(1,(cycle+.4)/.65,(14-cycle)/.65):1;people.sort((a,b)=>a.y-b.y).forEach(a=>cadet(a.x,a.y,a.s,motion?t*6.28:0,a.role));g.globalAlpha=1}
+function frame(now){raf=0;if(root.hidden||document.hidden||!motion)return;t+=last?Math.min(.05,(now-last)/1000):0;last=now;draw();raf=requestAnimationFrame(frame)}
+function sync(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;if(!root.hidden){draw();if(motion&&!document.hidden)raf=requestAnimationFrame(frame)}}
+new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',sync);sync();
+const d=document.getElementById('menuDialog'),title=document.getElementById('menuDialogTitle'),body=document.getElementById('menuDialogBody');root.querySelectorAll('[data-menu-dialog]').forEach(b=>b.addEventListener('click',()=>{let mode=b.dataset.menuDialog;title.textContent=b.textContent;body.replaceChildren();if(mode==='settings'){let label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=motion;label.append(input,' Animate menu background');body.append(label);input.onchange=()=>{motion=input.checked;try{localStorage.setItem('detMenuMotion',motion?'on':'off')}catch(e){}sync()}}else if(mode==='history'){body.innerHTML='<p>V3.53 — Main Menu Overhaul</p><p>V3.52 — Guidon placement restoration</p><p><a href="https://github.com/sp3ctre777/DET330-AFROTC-Drill-Simulator#version-history--newest-first" target="_blank" rel="noopener">Full version history</a></p>'}else{body.textContent='Designed & Developed by Galia, Emmanuel III. An independent drill training resource for Detachment 330. Validate local drill procedures with your instructors.'}d.showModal()}));document.getElementById('menuClose').onclick=()=>d.close();
 })();
 </script></body></html>
