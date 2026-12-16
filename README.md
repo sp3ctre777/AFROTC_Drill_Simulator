@@ -3,6 +3,12 @@ Interactive AFROTC Flight Commander Drill Training Simulator
 
 ## Version history — newest first
 
+### Version 3.51 — Formation Logic Correction
+- **Facing:** Line/column classification derived from actual element alignment and heading, including repeated and mixed turns.
+- **Personnel:** Fixed base slots during facing movements; heading-aware guidon placement and CC marching-post tracking.
+- **Validation:** 8,748 programmatic geometry checks passed across six-command sequences from both starting formations.
+- **Limitations:** Browser animation, edge spacing and nonstandard commander/guidon posts require visual and local drill validation.
+
 ### Version 3.50 — Page Routing
 - **Navigation:** Dedicated URLs for [Main Menu](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#home), [Simulator](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#simulator) and [Guide](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#guide).
 - **Refresh and history:** Selected page retained on refresh; browser back/forward and direct bookmarks supported.
