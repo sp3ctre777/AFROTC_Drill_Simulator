@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Flight Commander Drill Simulator · Version 3.50</title>
+<title>AFROTC Flight Commander Drill Simulator · Version 3.51</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -92,7 +92,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
 
 <header>
   <h1>Flight Commander Simulator</h1>
-  <p>Detachment 330 concept prototype · Version 3.50</p>
+  <p>Detachment 330 concept prototype · Version 3.51</p>
 </header>
 <main>
 <section class="panel">
@@ -212,6 +212,8 @@ const state={
   fallenOut:false,
   salute:false,
   pivoted:false,
+  baseLayout:'line',
+  ccPost:null,
   ccRear:false,
   flightAngle:0, ccAngle:180,
   position:"Attention",
@@ -239,29 +241,29 @@ function finishReturn(){state.cameraRotation=0; returningView=false; for(const e
 let autoMarchView=false;
 const huddleAngles={};
 function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.5);const centers=[[.15,.45],[2.9,.55],[1.65,3.15]].sort(()=>Math.random()-.5);const sizes=Math.random()<.5?[2,3,4]:[3,3,3];let k=0;centers.forEach(([x,y],g)=>{const phase=Math.random()*6.283;for(let j=0;j<sizes[g];j++){const a=phase+j*6.283/sizes[g],id=ids[k++];scattered[id]=[x+.53*Math.cos(a),y+.53*Math.sin(a)];huddleAngles[id]=Math.atan2(-Math.cos(a),Math.sin(a))*180/Math.PI;}});}
-function guidonSlot(formation){
- // Preserve approved ten-person geometry; recognize only aligned element leaders.
- const layout=state.pivoted?layouts.line:layouts[formation];
- const a=layout.e1l,b=layout.e3l;
- const dx=b[0]-a[0],dy=b[1]-a[1];
- const q=((Math.round(state.flightAngle/90)%4)+4)%4;
- const forward=[[0,-1],[1,0],[0,1],[-1,0]][q];
- const right=[-forward[1],forward[0]];
- // Only relocate when the named element leaders establish the approved orientation.
- if(dx*forward[0]+dy*forward[1]<0 && dx*right[0]+dy*right[1]===0)
-   return [a[0]+right[0],a[1]+right[1]];
- if(dx*forward[0]+dy*forward[1]===0 && dx*right[0]+dy*right[1]>0)
-   return [b[0]+forward[0],b[1]+forward[1]];
- return state.pivoted?[3,3]:layout.guidon;
+function facingGeometry(base,angle){
+ const layout=layouts[base],q=((Math.round(angle/90)%4)+4)%4;
+ const f=[[0,-1],[1,0],[0,1],[-1,0]][q],r=[-f[1],f[0]],dot=(p,v)=>p[0]*v[0]+p[1]*v[1];
+ const leaders=[layout.e1l,layout.e2l,layout.e3l],line=dot(leaders[0],r)===dot(leaders[2],r);
+ const anchor=leaders.reduce((a,b)=>dot(b,line?f:r)>dot(a,line?f:r)?b:a),v=line?r:f;
+ const occupied=Object.entries(layout).filter(([id])=>id!=='guidon').map(([,p])=>p);
+ let g=[anchor[0]+v[0],anchor[1]+v[1]];
+ while(occupied.some(p=>p[0]===g[0]&&p[1]===g[1]))g=[g[0]+v[0],g[1]+v[1]];
+ return {formation:line?'line':'column',guidon:g,direction:['Front','Right','Rear','Left'][q]};
+}
+function liveSlot(id){
+ if(id==='guidon'){const g=facingGeometry(state.baseLayout,state.flightAngle).guidon;if(state.ccPost&&g.join()===state.ccPost.join()){const q=((Math.round(state.flightAngle/90)%4)+4)%4;const f=[[0,-1],[1,0],[0,1],[-1,0]][q],v=state.formation==='line'?[-f[1],f[0]]:f;return [g[0]+v[0],g[1]+v[1]];}return g;}
+ if(id==='cc')return state.ccPost||(state.baseLayout==='column'?[2,-.65]:layouts.line.cc);
+ return layouts[state.baseLayout][id];
 }
 function populate(canvas,formation,live){
  for(const [id,label] of people){
   let node=canvas.querySelector('[data-person-id="'+id+'"]');
   if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="anatomy" viewBox="0 0 130 120" aria-hidden="true"><g class="shoulders"><rect x="25" y="50" width="80" height="20" rx="2"/></g><g class="body-core"><ellipse cx="65" cy="60" rx="25" ry="25"/></g><g class="head-core"><ellipse cx="65" cy="60" rx="17" ry="23"/></g></svg><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><ellipse class="hand" cx="74" cy="26" rx="9" ry="4.5"/></g></svg></span><small>'+label+'</small>';if(live&&label==='DT'){node.querySelector('small')?.remove();node.title='';}else{node.title=label;}canvas.appendChild(node);}
   const out=live&&state.fallenOut&&id!=='cc';
-  const [x,y]=live&&!out&&id==='guidon'?guidonSlot(formation):live&&id==='cc'&&formation==='column'?(state.pivoted?(state.ccRear?[0,0]:layouts.line.cc):(state.ccRear?layouts.column.cc:[2,-.65])):out?scattered[id]:(live&&state.pivoted?(id==='guidon'?guidonSlot(formation):layouts.line[id]):layouts[formation][id]);
+  const [x,y]=out?scattered[id]:live?liveSlot(id):layouts[formation][id];
   const target=live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
-  const px=out?Math.max(10,Math.min(90,12.5+x*25)):12.5+x*25,py=out?Math.max(10,Math.min(90,12.5+y*25)):12.5+y*25;
+  const px=out?Math.max(10,Math.min(90,12.5+x*25)):Math.max(3,Math.min(97,12.5+x*25)),py=out?Math.max(10,Math.min(90,12.5+y*25)):Math.max(3,Math.min(97,12.5+y*25));
   const oldX=Number(node.dataset.x),oldY=Number(node.dataset.y);
   const moved=live&&node.dataset.x!==undefined&&(oldX!==px||oldY!==py);
   clearTimeout(node.walkTimer);clearTimeout(node.departTimer);
@@ -335,11 +337,11 @@ function execute(){
   if(state.salute && !['order arms','present arms'].includes(c)){ok=false;result='Execute Order, ARMS first.';}
   else if(/^flight in three elements (line|column) formation fall in$/.test(c)){
     if(state.movement==='Marching'){ok=false;result='Halt the flight first.';}
-    else{autoMarchView=false;state.formation=c.includes('column')?'column':'line';state.fallenOut=false;state.pivoted=false;state.cameraRotation=0;state.position='Attention';state.movement='Halted';state.direction=state.formation==='column'?'Right':'Front';state.flightAngle=0;state.ccAngle=180;state.ccRear=false;result='Flight falls in at Attention in '+formationNames[state.formation]+'.';}
+    else{autoMarchView=false;state.formation=c.includes('column')?'column':'line';state.fallenOut=false;state.pivoted=false;state.cameraRotation=0;state.position='Attention';state.movement='Halted';state.baseLayout=state.formation;state.ccPost=null;state.direction='Front';state.flightAngle=0;state.ccAngle=180;state.ccRear=false;result='Flight falls in at Attention in '+formationNames[state.formation]+'.';}
   }else if(c==='rear 2/3'){
     if(state.fallenOut||state.formation!=='column'||state.movement!=='Halted'||state.position!=='Attention'){ok=false;result='Rear 2/3 requires a halted column at Attention.';}
     else if(state.ccRear){ok=false;result='Commander is already at rear two-thirds.';}
-    else{state.ccRear=true;state.ccAngle=state.flightAngle;result='Commander moves to rear two-thirds using facing movements.';}
+    else{state.ccRear=true;state.ccAngle=state.flightAngle;const q=((Math.round(state.flightAngle/90)%4)+4)%4;state.ccPost=state.baseLayout==='line'?(q===1?[0,0]:[3,3]):(q===0?layouts.column.cc:[3,0]);result='Commander moves to rear two-thirds using facing movements.';}
   }else if(c==="fall out"||c==="flight fall out"){
     if(state.fallenOut){ok=false;result="Flight has already fallen out.";}
     else if(state.movement==="Marching"){ok=false;result="Halt the flight before giving FALL OUT.";}
@@ -368,33 +370,24 @@ function execute(){
     if(state.movement==="Marching"||state.position!=="Attention"){
       ok=false;result="Facing movements are available only from a halt at Attention.";
     }else{
-      const turns={Front:0,Right:1,Rear:2,Left:3},names=["Front","Right","Rear","Left"];
-      const delta=c==="right face"?1:c==="left face"?3:2;
-      state.direction=names[(turns[state.direction]+delta)%4];
+      const previous=state.formation;
       const turn=c==='right face'?90:c==='left face'?-90:180;
-      state.flightAngle+=turn;state.ccAngle+=turn===180?180:-turn;
-      if(c==="right face"&&state.formation==='line'){
-        state.pivoted=true;state.ccRear=false;autoMarchView=true;
-        state.formation="column";
-        state.cameraRotation=0;
-        state.worldRotation=0;
-        result="Flight executes Right Face in place. Guidon Bearer repositions; camera remains fixed.";
-      }else if(c==='left face'&&state.formation==='column'&&state.direction==='Front'){
-        stationaryReturn=true;autoMarchView=false;
-        state.formation='line';state.pivoted=false;state.ccRear=false;returningView=true;
-        state.flightAngle=0;state.ccAngle=180;
-        result='Flight executes Left Face in place, then the view returns to Line Formation.';
-      }else{
-        state.worldRotation=0;
-        result=c==="about face"?
-          "Flight executes About Face and turns 180 degrees from its current heading.":
-          "Flight executes "+(c==="right face"?"Right Face.":"Left Face.");
-      }
+      state.flightAngle+=turn;
+      state.ccAngle+=state.ccRear?turn:(turn===180?180:-turn);
+      const g=facingGeometry(state.baseLayout,state.flightAngle);
+      state.direction=g.direction;state.formation=g.formation;
+      state.pivoted=state.baseLayout==='line'&&state.formation==='column';
+      state.worldRotation=0;
+      if(previous==='line'&&state.formation==='column')autoMarchView=true;
+      if(state.formation==='line')autoMarchView=false;
+      if(state.baseLayout==='line'&&state.direction==='Front'&&previous==='column'){stationaryReturn=true;returningView=true;}
+      result='Flight executes '+(c==='right face'?'Right Face':c==='left face'?'Left Face':'About Face')+' in place. '+formationNames[state.formation]+'.';
+
     }
   }else if(c==="forward march"||c==="forward"){
     if(state.position!=="Attention"){ok=false;result="Return the flight to Attention before marching."}
     else if(state.movement==="Marching"){ok=false;result="Flight is already marching."}
-    else if(state.formation!=="column"||(state.pivoted&&state.direction!=="Right")){
+    else if(state.formation!=="column"){
       ok=false;result="Execute Right, FACE first to enter Column Formation before Forward, MARCH.";
     }else{
       state.movement="Marching";
@@ -412,7 +405,7 @@ function execute(){
 
   $('formationCanvas').classList.toggle('stationary-return',stationaryReturn);
   document.querySelector('.formation-field').classList.toggle('stationary-return',stationaryReturn);
-  render();
+  if(ok)render();
   stationaryReturn=false;
   if(ok&&(c==='flight halt'||c==='halt')){
     document.querySelectorAll('#formationCanvas .sprite-person').forEach(node=>{
@@ -428,7 +421,7 @@ $("execute").addEventListener("click",execute);
 $("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")execute()});
 $("reset").addEventListener("click",()=>{
   state.fallenOut=false;state.salute=false;autoMarchView=false;returningView=false;
-  state.pivoted=false;state.ccRear=false;
+  state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.ccPost=null;
   state.position="Attention";
   state.direction="Front";
   state.movement="Halted";
@@ -461,7 +454,7 @@ render();
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.50 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.51 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
