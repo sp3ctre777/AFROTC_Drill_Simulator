@@ -1,9 +1,19 @@
 # DET330-AFROTC-Drill-Simulator
 Interactive AFROTC Flight Commander Drill Training Simulator
 
+**Creator & Developer:** Galia, Emmanuel III
+
 ## Version history — newest first
 
-### Version 3.51 — Formation Logic Correction
+### Version 3.53 — Main Menu Overhaul
+- **Main Menu:** Cinematic blue theme, illustrated Armory backdrop, animated ten-person column using simulator slots, corrected guidon arm, creator footer and responsive navigation.
+- **Features:** Settings with background animation toggle, About and Version History dialogs; existing Simulator and Guide routes retained.
+- **Preserved:** Simulation mechanics, Guide and Golden Version 3.37.
+- **Pending:** Original DET 330 logo asset, architectural and drill accuracy verification, browser visual testing.
+- **Roadmap:** Training Academy deferred.
+
+### Version 3.51–3.52 — Formation Logic Correction
+- **v3.52:** Restored earlier guidon placement logic adapted to base layout; unconventional sequences remain unverified.
 - **Facing:** Line/column classification derived from actual element alignment and heading, including repeated and mixed turns.
 - **Personnel:** Fixed base slots during facing movements; heading-aware guidon placement and CC marching-post tracking.
 - **Validation:** 8,748 programmatic geometry checks passed across six-command sequences from both starting formations.
