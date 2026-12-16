@@ -3,6 +3,17 @@ Interactive AFROTC Flight Commander Drill Training Simulator
 
 ## Version history — newest first
 
+### Version 3.50 — Page Routing
+- **Navigation:** Dedicated URLs for [Main Menu](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#home), [Simulator](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#simulator) and [Guide](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/#guide).
+- **Refresh and history:** Selected page retained on refresh; browser back/forward and direct bookmarks supported.
+- **Preserved:** Existing layouts, drill mechanics and Guide Practice navigation. Active simulation state is not saved on refresh.
+
+### Version 3.49 — Mobile Optimization
+- **Responsive layout:** Stacked tablet/mobile panels and proportionally scaled mobile formation canvas.
+- **Mobile controls:** Collapsible personnel and command references, larger touch targets and adaptive command input.
+- **Guide:** Responsive tabs, cards and formation diagrams.
+- **Preserved:** Desktop styling, personnel artwork and drill mechanics.
+
 ### Version 3.48 — Aesthetic Remark
 [Launch current simulator](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/)
 
