@@ -7,6 +7,13 @@ Interactive AFROTC Flight Commander Drill Training Simulator
 
 ## Version history — newest first
 
+### Version 3.54 — Tactical Avionics
+- **Graphics:** Approved pre-sunrise Armory artwork, synchronized sprite-sheet marching at 120 steps/min, paved foreground and blue-purple ground shadows.
+- **Interface:** Aviation-inspired title, numbered solid-blue cockpit navigation, foreground UI, creator credit and motto; logo temporarily removed.
+- **Integration:** Existing Simulator and Guide routes, Settings animation toggle, About and Version History retained.
+- **Preserved:** Drill mechanics and Golden Version 3.37.
+- **Pending:** Live desktop/mobile visual testing and foot-sliding verification; environmental effects and Training Academy deferred.
+
 ### Version 3.53 — Main Menu Overhaul
 - **Main Menu:** Cinematic blue theme, illustrated Armory backdrop, animated ten-person column using simulator slots, corrected guidon arm, creator footer and responsive navigation.
 - **Features:** Settings with background animation toggle, About and Version History dialogs; existing Simulator and Guide routes retained.
