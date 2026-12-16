@@ -3,6 +3,8 @@ Interactive AFROTC Flight Commander Drill Training Simulator
 
 **Creator & Developer:** Galia, Emmanuel III
 
+**Website:** [Launch the DET 330 Drill Simulator](https://sp3ctre777.github.io/DET330-AFROTC-Drill-Simulator/)
+
 ## Version history — newest first
 
 ### Version 3.53 — Main Menu Overhaul
