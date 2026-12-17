@@ -12,13 +12,14 @@ Major releases retain a playable HTML snapshot. Minor fixes are grouped under th
 ### Version 3.58 — Spectre Cadence Update (test build)
 [Play archived V3.58](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.58.html)
 
-#### Navigation — Spectre HUD Micro
-- Edge-reveal refinement: 210px floating HUD, 44px toggle and navigation rows, 14px labels, 18px panel blur and 14px toggle blur.
-- Full-height 24px desktop hover zone with a subtle ice-blue indicator and 350ms auto-hide delay.
-- Horizontal simulator navigation tabs hidden; existing training code retained. Quick Fire Drill access needs a replacement entry point.
-- Keyboard and mobile toggle retained; browser verification pending.
-- Compact floating navigation with desktop hover and mobile tap controls.
-- Simulator, Cadence Trainer, Guidon Bearer Trainer, Drill Guide and Settings.
+#### Navigation — :SP3CTRE: HUD / Phantom
+- Full-height angular glass sidebar, 300px planned desktop width, 22px backdrop blur and restrained ice-blue accents.
+- Exo 2 Italic (400) branding with minimal steady bloom; Lexend Light navigation labels.
+- Click-only protruding 44px handle; mouse-leave retraction after 350ms, outside click and Escape dismissal.
+- Main Menu, Simulator, Quick Fire Drill, Cadence Trainer, Guidon Bearer Trainer, Drill Guide and Settings.
+- Top navigation hidden on simulator and guide; original training handlers retained.
+- Responsive sizing, keyboard focus handling and reduced-motion support; live browser and touch testing pending.
+- Replaces the earlier Micro edge-hover navigation in the current test build; archived builds unchanged.
 
 #### Cadence gameplay
 - Five two-part commands with preparatory and execution taps.
