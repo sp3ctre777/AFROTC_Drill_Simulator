@@ -13,6 +13,7 @@ Major releases retain a playable HTML snapshot. Minor fixes are grouped under th
 [Play archived V3.58](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.58.html)
 
 #### Navigation — Spectre HUD Micro
+- Accessibility refinement: 48px toggle, 44px minimum navigation rows, 14px labels and translucent backdrop blur.
 - Compact floating navigation with desktop hover and mobile tap controls.
 - Simulator, Cadence Trainer, Guidon Bearer Trainer, Drill Guide and Settings.
 
