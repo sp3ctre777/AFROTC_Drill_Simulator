@@ -163,3 +163,10 @@ Golden Version 3.37 is preserved separately from ongoing development.
 - Preserved the cinematic main menu, Phantom HUD and existing drill logic.
 - Pending: browser verification, exact panel edge and bloom refinements, Cadence Trainer layout and remaining module redesigns.
 - Light mode and architecture overhaul remain deferred.
+
+### Phase 2 — Cadence Trainer appearance
+- Expanded the centered workspace to 760px and applied Tactical Frame styling.
+- Corrected inherited stage sizing, centered command and feedback, enlarged Either Foot control, and applied universal typography.
+- Updated training subtitle and initial outline icons; added responsive spacing.
+- Preserved existing question, cadence, timing, settings and scoring logic.
+- Pending: deployed browser review, refined sole artwork, attempt indicators and icon-state verification.
