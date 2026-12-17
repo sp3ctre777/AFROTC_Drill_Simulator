@@ -152,3 +152,14 @@ Golden Version 3.37 is preserved separately from ongoing development.
 ## Experimental concepts
 
 - Three-quarter camera view with cardinal-direction markers: preview only; not implemented in the simulator.
+
+
+## V3.59 — Universal Appearance Overhaul (in progress)
+
+### Phase 1 — Universal interface
+- Added the Obsidian Blueprint background (32px grid, approximately 5.5% opacity).
+- Added Tactical Command headers and module labels.
+- Introduced Exo 2, Lexend and IBM Plex Mono typography and initial dark panel/control styling.
+- Preserved the cinematic main menu, Phantom HUD and existing drill logic.
+- Pending: browser verification, exact panel edge and bloom refinements, Cadence Trainer layout and remaining module redesigns.
+- Light mode and architecture overhaul remain deferred.
