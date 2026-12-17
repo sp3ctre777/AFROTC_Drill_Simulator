@@ -9,6 +9,14 @@ Interactive AFROTC drill training simulator
 
 Major releases retain a playable HTML snapshot. Minor fixes are grouped under their release milestone. Archived builds are not overwritten; unreleased work is not listed as shipped.
 
+### Version 3.56 — Core Movement Overhaul (initial test build)
+[Play archived V3.56](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.56.html)
+- **Movement:** Dynamic commander facing, guidon destinations, Mark Time, halt timing and subtle drift/COVER.
+- **Camera:** Conditional return after personnel transitions; marching alignment.
+- **Evaluation:** Premature command rejection and on-demand command history.
+- **Training:** Quick Fire, Cadence and Guidon Bearer quizzes.
+- **Limitations:** Existing artwork, approximate footwork and alternate fall-in geometry; browser testing pending. Advanced marching deferred.
+
 ### Version 3.55 — Community Feedback
 [Play archived V3.55](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.55.html)
 - **Interface:** Added sixth Tactical Avionics menu button, Submit Feedback.
