@@ -9,12 +9,6 @@ Interactive AFROTC drill training simulator
 
 Major releases retain a playable HTML snapshot. Minor fixes are grouped under their release milestone. Archived builds are not overwritten; unreleased work is not listed as shipped.
 
-### Version 3.57 — Trainer Navigation & Menu Polish
-[Play archived V3.57](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.57.html)
-- **Menu:** Navy and muted gold cards, icons, descriptions and responsive layout.
-- **Navigation:** Direct Cadence and Guidon Bearer Trainer access; Quick Fire remains inside Simulator.
-- **Training:** Clear selected-tab styling. Existing quiz and movement logic unchanged.
-
 ### Version 3.56 — Core Movement Overhaul (initial test build)
 [Play archived V3.56](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.56.html)
 - **Movement:** Dynamic commander facing, guidon destinations, Mark Time, halt timing and subtle drift/COVER.
