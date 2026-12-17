@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFROTC Flight Commander Drill Simulator · Version 2.8</title>
+<style>
+:root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1180px)/2));border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:clamp(22px,3vw,30px)}header p{margin:5px 0 0;color:#cbd6e3}
+main{max-width:1180px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #182b4210}
+h2{font-size:18px;margin:0 0 12px}.field{background:linear-gradient(#fbfcfe,#f2f5f9);border:1px solid var(--line);border-radius:12px;min-height:420px;padding:18px;position:relative;overflow:hidden}
+.field:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#dce3ec55 1px,transparent 1px),linear-gradient(90deg,#dce3ec55 1px,transparent 1px);background-size:32px 32px;pointer-events:none;transform:rotate(var(--camera-rotation,0deg));transition:transform .45s ease}
+.stage{position:relative;z-index:1;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.staff-row{display:flex;justify-content:center;gap:34px;align-items:flex-end;min-height:65px}
+.person{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:54px}
+.figure{width:24px;height:38px;position:relative}
+.figure:before{content:"";position:absolute;top:0;left:7px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.figure:after{content:"";position:absolute;top:12px;left:3px;width:18px;height:24px;border-radius:8px 8px 3px 3px;background:var(--blue)}
+.person.commander .figure:after{background:var(--gold)}.person.guidon .figure:after{background:#657b91}
+.person small{font-size:11px;color:var(--muted);text-align:center;white-space:nowrap}
+.guidon-flag{width:20px;height:14px;background:var(--gold);border-left:2px solid #68788b;position:absolute;top:2px;left:23px;clip-path:polygon(0 0,100% 10%,78% 50%,100% 90%,0 100%)}
+.flight-grid{display:grid;grid-template-columns:repeat(3,minmax(65px,1fr));gap:14px;max-width:430px;width:100%;padding:14px;border:1px dashed #aebaca;border-radius:10px;background:#ffffffa8}
+.element{display:flex;flex-direction:column;align-items:center;gap:8px}
+.element-title{font-size:12px;font-weight:700;color:var(--blue)}
+.members{display:flex;flex-direction:column;align-items:center;gap:5px}
+.member{width:22px;height:28px;border-radius:50%;position:relative;transform:rotate(var(--facing-rotation,0deg));background:radial-gradient(ellipse at 50% 66%,#315b82 0 6px,transparent 6.8px),radial-gradient(circle at 50% 36%,#315b82 0 4px,transparent 4.8px)}
+.member:before{content:"";position:absolute;top:-3px;left:7px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:9px solid #315b82}
+.member.leader{background:radial-gradient(ellipse at 50% 66%,var(--gold) 0 6px,transparent 6.8px),radial-gradient(circle at 50% 36%,var(--gold) 0 4px,transparent 4.8px)}
+.member.leader:before{border-bottom-color:var(--gold)}
+.statusline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{font-size:12px;border-radius:99px;background:#edf2f7;padding:5px 9px;color:#42536a}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;border:1px solid #bbc6d4;border-radius:9px;padding:12px;font:inherit}
+button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 15px;font:600 14px inherit;cursor:pointer}
+button.secondary{background:#e9eef4;color:#26384e}button:hover{filter:brightness(.95)}
+.feedback{min-height:48px;margin-top:10px;padding:10px 12px;border-radius:9px;background:#f0f4f8;color:#35465b}
+.feedback.good{background:#e9f5ee;color:var(--green)}.feedback.bad{background:#fbefef;color:var(--red)}
+.command-list{display:grid;gap:7px}.command{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf0f4;font-size:13px}.command code{font-weight:700;color:#203e60}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.log{max-height:150px;overflow:auto;font-size:13px;color:#4c5b6c}.log div{padding:5px 0;border-bottom:1px solid #edf0f4}
+footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font-size:12px}
+@media(max-width:780px){main{grid-template-columns:1fr}.field{min-height:360px}.stage{min-height:320px}}
+</style>
+<style>
+#formationCanvas .sprite-person.fallen-out{transform:translate(calc(-50% + var(--exit-x)),calc(-50% + var(--exit-y)));opacity:0;pointer-events:none;transition:transform .9s ease,opacity .35s ease .55s;transition-delay:var(--exit-delay),calc(var(--exit-delay) + .55s)}
+@media(prefers-reduced-motion:reduce){#formationCanvas .sprite-person.fallen-out{transition:none}}
+</style><style>
+#formationCanvas .sprite-person{width:18%;height:18%;transition:left var(--walk-duration,700ms) linear,top var(--walk-duration,700ms) linear;}
+#formationCanvas .sprite-art{position:relative;}
+.step-foot{display:none;position:absolute;width:10%;height:19%;background:#172334;border-radius:45%;top:59%;z-index:-1;}
+.step-foot.left{left:39%}.step-foot.right{right:39%}
+.walking .step-foot{display:block;animation:stride .48s infinite alternate ease-in-out;}.walking .step-foot.right{animation-delay:-.48s}
+.walking .sprite-art{animation:bob .24s infinite alternate ease-in-out;}
+@keyframes stride{from{translate:0 -12px}to{translate:0 10px}}@keyframes bob{from{scale:1}to{scale:1.035}}
+@media(prefers-reduced-motion:reduce){.walking .step-foot,.walking .sprite-art{animation:none}}
+</style></head>
+<body>
+<section id="homeView" class="app-view home-screen">
+  <div class="home-content">
+    <div class="crest">✦</div>
+    <p class="eyebrow">AFROTC TRAINING PLATFORM</p>
+    <h1>AFROTC Flight Commander<br>Drill Simulator</h1>
+    <p class="tagline">Learn. Practice. Command.</p>
+    <p class="home-description">Build your understanding of drill formations and commands, then put that knowledge into practice.</p>
+    <div class="home-actions">
+      <button class="home-card" data-view="simulator">
+        <span class="home-icon">➤</span>
+        <strong>SIMULATOR</strong>
+        <span>Command a flight and observe its response.</span>
+      </button>
+      <button class="home-card" data-view="guide">
+        <span class="home-icon">▤</span>
+        <strong>GUIDE</strong>
+        <span>Study formations, personnel positions, and drill commands.</span>
+      </button>
+    </div>
+    <p class="home-footnote">Detachment 330 concept prototype</p>
+  </div>
+</section>
+
+<section id="simulatorView" class="app-view" hidden>
+  <nav class="top-nav">
+    <button class="secondary" data-view="home">Main Menu</button>
+    <div class="nav-links">
+      <button class="secondary" data-view="simulator">Simulator</button>
+      <button class="secondary" data-view="guide">Guide</button>
+    </div>
+  </nav>
+
+<header>
+  <h1>Flight Commander Simulator</h1>
+  <p>Detachment 330 concept prototype · Version 2.8</p>
+</header>
+<main>
+<section class="panel">
+  <h2>Flight formation · Top view</h2>
+  <div class="field formation-field">
+    <div class="formation-canvas" id="formationCanvas" aria-label="Top-down flight formation"></div>
+    <div class="simulation-dock">
+      <div class="statusline">
+        <span class="pill" id="position">Position: Attention</span>
+        <span class="pill" id="direction">Facing: Front</span>
+        <span class="pill" id="movement">Movement: Halted</span>
+        <span class="pill" id="formationStatus">Formation: Line Formation</span>
+      </div>
+      <div class="controls">
+        <button id="rotateView" class="secondary" title="Align camera with flight heading">Rotate View</button>
+        <input id="commandInput" type="text" placeholder="Enter a drill command…" autocomplete="off">
+        <button id="execute">Execute</button>
+      </div>
+      <div class="feedback" id="feedback" role="status">Ready for your first command.</div>
+    </div>
+  </div>
+  <div class="formation-legend" aria-label="Formation personnel legend">
+    <span class="legend-title">PERSONNEL KEY</span>
+    <span class="legend-item"><i class="legend-swatch cc"></i>CC · Flight Commander</span>
+    <span class="legend-item"><i class="legend-swatch gb"></i>GB · Guidon Bearer</span>
+    <span class="legend-item"><i class="legend-swatch dc"></i>DC · Deputy Commander</span>
+    <span class="legend-item"><i class="legend-swatch el"></i>EL · Element Leader</span>
+    <span class="legend-item"><i class="legend-swatch dt"></i>DT · Detail</span>
+  </div>
+  <div class="controls">
+    <button class="secondary" id="reset">Reset flight</button>
+    <button class="secondary" id="clearLog">Clear log</button>
+  </div>
+</section>
+<aside class="panel">
+  <h2>Command reference</h2>
+  <div class="command-list">
+    <div class="command"><code>Flight, ATTENTION</code><span>Attention</span></div>
+    <div class="command"><code>Present, ARMS</code><span>Salute</span></div><div class="command"><code>Order, ARMS</code><span>Lower salute</span></div>
+    <div class="command"><code>Parade, REST</code><span>Parade rest</span></div>
+    <div class="command"><code>AT EASE</code><span>At ease</span></div>
+    <div class="command"><code>REST</code><span>Rest</span></div>
+    <div class="command"><code>Right, FACE</code><span>Face right</span></div>
+    <div class="command"><code>Left, FACE</code><span>Face left</span></div>
+    <div class="command"><code>About, FACE</code><span>About face</span></div>
+    <div class="command"><code>Rear 2/3</code><span>CC to marching post</span></div>
+    <div class="command"><code>Forward, MARCH</code><span>Begin marching</span></div>
+    <div class="command"><code>Flight, HALT</code><span>Halt</span></div>
+    <div class="command"><code>Flight, in three elements, line formation, FALL IN</code><span>Reform</span></div>
+    <div class="command"><code>Flight, in three elements, column formation, FALL IN</code><span>Reform</span></div>
+    <div class="command"><code>FALL OUT</code><span>Leave formation</span></div>
+  </div>
+  <p class="note">This first build recognizes a small set of commands. It models the command outcome, not full individual footwork or cadence yet.</p>
+  <h2 style="margin-top:20px">Command history</h2>
+  <div class="log" id="log"><div>No commands issued yet.</div></div>
+  <p class="note"><strong>Source note:</strong> Basic commands and formation concepts are drawn from DAFPAM 34-1203 (13 Sep 2022). Flight commander and guidon bearer display locations are illustrative pending Detachment 330 confirmation.</p>
+</aside>
+</main>
+<footer>Prototype only — validate local training expectations with Detachment 330 before using as an instructional authority.</footer>
+
+<style>
+.formation-field{min-height:0;height:590px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:6px;padding:10px}
+.formation-canvas{width:min(100%,520px);height:315px;min-height:250px;flex:0 0 315px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:5px;padding:14px;position:relative;transform:rotate(calc(var(--world-rotation,0deg) + var(--camera-rotation,0deg)));transform-origin:center center;transition:transform .45s ease}
+.formation-person,.formation-staff{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative;text-align:center}
+.formation-person,.formation-staff{background:transparent;border:0;border-radius:0;color:var(--marker-color);gap:0}
+.formation-person{--marker-color:#315b82}
+.formation-person.leader{--marker-color:#bd9134}
+.formation-staff{--marker-color:#159fd0}
+.formation-staff.guidon{--marker-color:#bd9134}
+.formation-staff.deputy{--marker-color:#159fd0}
+.person-glyph{width:30px;height:36px;display:block;position:relative;transform:rotate(var(--person-rotation,0deg));transition:transform .3s ease;filter:drop-shadow(0 1px 1px #15263b35)}
+.person-glyph:before{content:"";position:absolute;z-index:2;top:1px;left:11px;width:8px;height:8px;border-radius:50%;background:var(--marker-color)}
+.person-glyph:after{content:"";position:absolute;top:10px;left:10px;width:10px;height:15px;border-radius:6px;background:var(--marker-color);box-shadow:-8px 1px 0 -3px var(--marker-color),8px 1px 0 -3px var(--marker-color),-3px 14px 0 -3px var(--marker-color),3px 14px 0 -3px var(--marker-color)}
+.formation-staff.guidon .guidon-flag{position:absolute;z-index:3;left:24px;top:1px;width:12px;height:10px;background:#bd9134;border-left:2px solid #6d7885;clip-path:polygon(0 0,100% 10%,78% 50%,100% 90%,0 100%)}
+.formation-staff.commander{--marker-color:#172334}.formation-staff.deputy{--marker-color:#159fd0}
+.formation-staff .person-glyph{--person-rotation:0deg}
+.simulation-dock{width:100%;max-width:560px;margin:0 auto;position:relative;z-index:2}
+.simulation-dock .statusline{margin:0 0 7px;gap:6px}
+.simulation-dock .pill{font-size:11px;padding:4px 7px}
+.simulation-dock .controls{margin-top:6px}
+.simulation-dock .controls input{padding:9px}
+.simulation-dock .controls button{padding:9px 13px}
+.simulation-dock .feedback{min-height:34px;margin-top:6px;padding:7px 9px;font-size:12px}
+.formation-legend{display:flex;flex-wrap:wrap;align-items:center;gap:9px 16px;margin:12px 0 4px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
+.legend-title{font-size:12px;font-weight:800;color:#536174;margin-right:2px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#33465d;white-space:nowrap}
+.legend-swatch{width:13px;height:13px;border-radius:50%;background:var(--swatch);display:inline-block;border:1px solid #20364e35}
+.legend-swatch.cc{--swatch:#172334}.legend-swatch.gb{--swatch:#315b82}.legend-swatch.dc{--swatch:#159fd0}.legend-swatch.el{--swatch:#bd9134}.legend-swatch.dt{--swatch:#315b82}
+.formation-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.formation-reference-card{background:#fff;border:1px solid #d8dee7;border-radius:13px;padding:16px}
+.formation-reference-card h3{margin:0 0 8px;color:#203e60}
+.formation-reference-card p{font-size:13px;color:#536174}
+.primary-tag{background:#e6f2e9;color:#276342}
+.mini-formation{height:250px;max-width:330px;margin:12px auto;background:#fbfcfe;border:1px solid #e0e6ed;border-radius:9px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:2px;padding:9px;position:relative}
+.mini-formation .m,.mini-formation .staff{display:grid;place-items:center;min-width:0;min-height:0;position:relative}
+.mini-formation .m{--marker-color:#315b82}
+.mini-formation .m.el{--marker-color:#bd9134}
+.mini-formation .staff{--marker-color:#172334}
+.mini-formation .staff.guidon{--marker-color:#315b82}
+.mini-formation .staff.deputy{--marker-color:#159fd0}
+.mini-formation .person-glyph{width:28px;height:34px;display:block;position:relative;transform:scale(.78);filter:drop-shadow(0 1px 1px #15263b25)}
+.mini-formation .person-glyph:before{content:"";position:absolute;z-index:2;top:1px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--marker-color)}
+.mini-formation .person-glyph:after{content:"";position:absolute;top:10px;left:9px;width:10px;height:14px;border-radius:6px;background:var(--marker-color);box-shadow:-8px 1px 0 -3px var(--marker-color),8px 1px 0 -3px var(--marker-color),-3px 13px 0 -3px var(--marker-color),3px 13px 0 -3px var(--marker-color)}
+.line-mini .cc{grid-column:4;grid-row:1}.line-mini .guidon{grid-column:6;grid-row:3}.line-mini .deputy{grid-column:2;grid-row:5}
+.line-mini .p1{grid-column:5;grid-row:3}.line-mini .p2{grid-column:4;grid-row:3}.line-mini .p3{grid-column:3;grid-row:3}
+.line-mini .p4{grid-column:5;grid-row:4}.line-mini .p5{grid-column:4;grid-row:4}.line-mini .p6{grid-column:3;grid-row:4}
+.line-mini .p7{grid-column:5;grid-row:5}.line-mini .p8{grid-column:4;grid-row:5}.line-mini .p9{grid-column:3;grid-row:5}
+.column-mini .cc{grid-column:2;grid-row:4}.column-mini .guidon{grid-column:6;grid-row:2}.column-mini .deputy{grid-column:5;grid-row:6}
+.column-mini .p1{grid-column:3;grid-row:2}.column-mini .p2{grid-column:3;grid-row:3}.column-mini .p3{grid-column:3;grid-row:4}
+.column-mini .p4{grid-column:4;grid-row:2}.column-mini .p5{grid-column:4;grid-row:3}.column-mini .p6{grid-column:4;grid-row:4}
+.column-mini .p7{grid-column:5;grid-row:2}.column-mini .p8{grid-column:5;grid-row:3}.column-mini .p9{grid-column:5;grid-row:4}
+@media(max-width:650px){.formation-canvas{height:260px;min-height:240px;flex-basis:260px;padding:7px;gap:3px}.formation-field{height:540px;padding:8px}.simulation-dock .statusline{gap:4px}.simulation-dock .pill{font-size:10px;padding:3px 6px}.formation-reference-grid{grid-template-columns:1fr}.formation-person small{font-size:7px}}
+</style>
+<script>
+const state={
+  fallenOut:false,
+  salute:false,
+  pivoted:false,
+  ccRear:false,
+  flightAngle:0, ccAngle:180,
+  position:"Attention",
+  direction:"Front",
+  movement:"Halted",
+  formation:"line",
+  cameraRotation:0,
+  worldRotation:0
+};
+const $=id=>document.getElementById(id);
+const formationNames={line:"Line Formation",column:"Column Formation"};
+
+// Ten persistent personnel, with independent positions and headings.
+const people=[['cc','CC'],['guidon','GB'],['deputy','DC'],['e1l','1E'],['e2l','2E'],['e3l','3E'],['d1','DT'],['d2','DT'],['d3','DT'],['d4','DT']];
+const layouts={
+ line:{cc:[1.5,0],guidon:[3,1],deputy:[0,3],e1l:[2,1],e2l:[2,2],e3l:[2,3],d1:[1,1],d2:[1,2],d3:[0,2],d4:[1,3]},
+ column:{cc:[0,3],guidon:[3,0],deputy:[1,3],e1l:[1,1],e2l:[2,1],e3l:[3,1],d1:[1,2],d2:[2,2],d3:[2,3],d4:[3,2]}
+};
+const scattered={guidon:[3.65,.15],deputy:[-.15,3.65],e1l:[.05,.15],e2l:[3.65,1.15],e3l:[3.65,3.65],d1:[-.15,1.2],d2:[-.15,2.4],d3:[1.1,3.65],d4:[2.4,3.65]};
+const scatterBase=JSON.parse(JSON.stringify(scattered));
+function heading(id,formation){return id==='cc'?state.ccAngle:state.flightAngle;}
+let stationaryReturn=false;
+let returningView=false;
+function finishReturn(){state.cameraRotation=0; returningView=false; for(const el of [$("formationCanvas"),document.querySelector(".formation-field")]){el.classList.remove("stationary-return");el.style.setProperty("--camera-rotation","0deg");}}
+let autoMarchView=false;
+const huddleAngles={};
+function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.5);const centers=[[.15,.45],[2.9,.55],[1.65,3.15]].sort(()=>Math.random()-.5);const sizes=Math.random()<.5?[2,3,4]:[3,3,3];let k=0;centers.forEach(([x,y],g)=>{const phase=Math.random()*6.283;for(let j=0;j<sizes[g];j++){const a=phase+j*6.283/sizes[g],id=ids[k++];scattered[id]=[x+.53*Math.cos(a),y+.53*Math.sin(a)];huddleAngles[id]=Math.atan2(-Math.cos(a),Math.sin(a))*180/Math.PI;}});}
+function populate(canvas,formation,live){
+ for(const [id,label] of people){
+  let node=canvas.querySelector('[data-person-id="'+id+'"]');
+  if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L115 43 L77 25"/><circle class="hand" cx="77" cy="25" r="5"/></g></svg></span><small>'+label+'</small>';node.title=label;canvas.appendChild(node);}
+  const out=live&&state.fallenOut&&id!=='cc';
+  const [x,y]=live&&id==='cc'&&formation==='column'?(state.pivoted?(state.ccRear?[0,0]:layouts.line.cc):(state.ccRear?layouts.column.cc:[2,-.65])):out?scattered[id]:(live&&state.pivoted?(id==='guidon'?[3,3]:layouts.line[id]):layouts[formation][id]);
+  const target=live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
+  const px=out?Math.max(10,Math.min(90,12.5+x*25)):12.5+x*25,py=out?Math.max(10,Math.min(90,12.5+y*25)):12.5+y*25;
+  const oldX=Number(node.dataset.x),oldY=Number(node.dataset.y);
+  const moved=live&&node.dataset.x!==undefined&&(oldX!==px||oldY!==py);
+  clearTimeout(node.walkTimer);clearTimeout(node.departTimer);
+  node.style.removeProperty('--position-delay');
+  node.classList.remove('walking','stomping');
+  const place=()=>{node.style.left=px+'%';node.style.top=py+'%';node.dataset.x=px;node.dataset.y=py;};
+  if(live&&stationaryReturn&&id==='guidon'&&moved){
+    node.style.setProperty('--heading',target+'deg');
+    node.departTimer=setTimeout(()=>{const dx=(px-oldX)*canvas.clientWidth/100,dy=(py-oldY)*canvas.clientHeight/100;const duration=Math.max(450,Math.hypot(dx,dy)*9);node.style.setProperty('--heading',Math.atan2(dx,-dy)*180/Math.PI+'deg');node.walkTimer=setTimeout(()=>{node.style.setProperty('--walk-duration',duration+'ms');node.classList.add('walking');place();node.walkTimer=setTimeout(()=>{node.classList.remove('walking');node.style.setProperty('--heading',target+'deg');node.walkTimer=setTimeout(finishReturn,350);},duration);},350);},350);
+  }else if(live&&stationaryReturn){
+    if(id==='guidon') node.walkTimer=setTimeout(finishReturn,350);
+    node.style.setProperty('--walk-duration','0ms');
+    node.style.setProperty('--position-delay','350ms');
+    node.style.setProperty('--heading',target+'deg');place();
+  }else if(moved&&id==='cc'&&state.ccRear&&formation==='column'){
+    const route=[[px,oldY],[px,py]].filter(([a,b],i)=>i===0?a!==oldX:b!==oldY);
+    let cx=oldX,cy=oldY;
+    const next=()=>{if(!route.length){node.style.setProperty('--heading',target+'deg');node.classList.remove('walking');return;}
+      const [a,b]=route.shift();const dx=a-cx,dy=b-cy;const angle=dx? (dx>0?90:-90):(dy>0?180:0);
+      node.style.setProperty('--heading',angle+'deg');node.classList.remove('walking');
+      node.walkTimer=setTimeout(()=>{const duration=Math.max(350,Math.hypot(dx,dy)*15);node.style.setProperty('--walk-duration',duration+'ms');node.classList.add('walking');node.style.left=a+'%';node.style.top=b+'%';node.dataset.x=a;node.dataset.y=b;cx=a;cy=b;node.walkTimer=setTimeout(next,duration);},360);
+    };next();
+  }else if(moved){
+    const dx=(px-oldX)*canvas.clientWidth/100,dy=(py-oldY)*canvas.clientHeight/100;
+    const reform=node.dataset.out==='true'&&!out;
+    const duration=Math.max(reform?250:450,Math.min(reform?850:2100,Math.hypot(dx,dy)*(reform?5:out?12+Math.random()*6:10)));
+    const delay=out?Math.random()*650:0;
+    const start=()=>{
+      node.style.setProperty('--walk-duration',duration+'ms');
+      node.style.setProperty('--heading',Math.atan2(dx,-dy)*180/Math.PI+'deg');
+      node.classList.add('walking');place();
+      node.walkTimer=setTimeout(()=>{node.style.setProperty('--heading',(out?huddleAngles[id]:target)+'deg');node.classList.toggle('walking',state.movement==='Marching');},duration);
+    };
+    if(delay)node.departTimer=setTimeout(start,delay);else start();
+  }else{node.style.setProperty('--heading',target+'deg');node.classList.toggle('walking',live&&state.movement==='Marching');place();}
+  node.dataset.out=String(out);
+  node.classList.toggle('parade-pose',live&&!out&&id!=='cc'&&state.position==='Parade Rest');
+  node.classList.toggle('salute-pose',live&&!out&&id!=='guidon'&&state.salute);
+ }
+}
+function renderFormation(){
+ $('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');
+ document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');
+ populate($('formationCanvas'),state.formation,true);
+ $('formationStatus').textContent='Formation: '+(state.fallenOut?'Fallen Out':formationNames[state.formation]);
+}
+function render(){
+  renderFormation();
+  $("position").textContent="Position: "+state.position;
+  $("direction").textContent="Facing: "+state.direction;
+  $("movement").textContent="Movement: "+state.movement;
+}
+function say(message,good=true){
+  $("feedback").textContent=message;
+  $("feedback").className="feedback "+(good?"good":"bad");
+}
+function addLog(command,result){
+  const log=$("log");
+  if(log.children.length===1&&log.textContent==="No commands issued yet.")log.innerHTML="";
+  const item=document.createElement("div");
+  item.textContent="› "+command+" — "+result;
+  log.prepend(item);
+}
+function execute(){
+ if(returningView){say("Wait for the Guidon Bearer to finish repositioning.",false);return;}
+  const raw=$("commandInput").value.trim();
+  if(!raw)return;
+  const c=raw.toLowerCase().replace(/[.,]/g,"").replace(/\s+/g," ");
+  let result="",ok=true;
+
+  if(state.salute && !['order arms','present arms'].includes(c)){ok=false;result='Execute Order, ARMS first.';}
+  else if(/^flight in three elements (line|column) formation fall in$/.test(c)){
+    if(state.movement==='Marching'){ok=false;result='Halt the flight first.';}
+    else{autoMarchView=false;state.formation=c.includes('column')?'column':'line';state.fallenOut=false;state.pivoted=false;state.cameraRotation=0;state.position='Attention';state.movement='Halted';state.direction=state.formation==='column'?'Right':'Front';state.flightAngle=0;state.ccAngle=180;state.ccRear=false;result='Flight falls in at Attention in '+formationNames[state.formation]+'.';}
+  }else if(c==='rear 2/3'){
+    if(state.fallenOut||state.formation!=='column'||state.movement!=='Halted'||state.position!=='Attention'){ok=false;result='Rear 2/3 requires a halted column at Attention.';}
+    else if(state.ccRear){ok=false;result='Commander is already at rear two-thirds.';}
+    else{state.ccRear=true;state.ccAngle=state.flightAngle;result='Commander moves to rear two-thirds using facing movements.';}
+  }else if(c==="fall out"||c==="flight fall out"){
+    if(state.fallenOut){ok=false;result="Flight has already fallen out.";}
+    else if(state.movement==="Marching"){ok=false;result="Halt the flight before giving FALL OUT.";}
+    else{makeHuddles();autoMarchView=false;state.fallenOut=true;state.position="Fallen Out";state.movement="Halted";result="Flight falls out. Use a FALL IN command to reform.";}
+  }else if(state.fallenOut){
+    ok=false;result="Flight is out of formation. Use a FALL IN command to reform.";
+  }else if(c==='present arms'||c==='order arms'){
+    const raising=c==='present arms';
+    if(state.movement!=='Halted'||state.position!=='Attention'){ok=false;result='Arms commands require a halt at Attention.';}
+    else if(state.salute===raising){ok=false;result=raising?'Flight is already saluting.':'Flight is already at Order Arms.';}
+    else{state.salute=raising;result=raising?'Commander salutes, followed by the flight.':'Commander lowers salute, followed by the flight.';}
+  }else if(c==="flight attention"||c==="attention"){
+    state.position="Attention";
+    state.movement="Halted";
+    result="Flight assumes Attention.";
+  }else if(c==="parade rest"||c==="parade"){
+    if(state.movement==="Marching"){ok=false;result="Halt the flight before giving a rest position."}
+    else{state.position="Parade Rest";result="Flight assumes Parade Rest."}
+  }else if(c==="at ease"){
+    if(state.movement==="Marching"){ok=false;result="Halt the flight before giving a rest position."}
+    else{state.position="At Ease";result="Flight moves to At Ease."}
+  }else if(c==="rest"){
+    if(state.movement==="Marching"){ok=false;result="Halt the flight before giving a rest position."}
+    else{state.position="Rest";result="Flight moves to Rest."}
+  }else if(c==="right face"||c==="left face"||c==="about face"){
+    if(state.movement==="Marching"||state.position!=="Attention"){
+      ok=false;result="Facing movements are available only from a halt at Attention.";
+    }else{
+      const turns={Front:0,Right:1,Rear:2,Left:3},names=["Front","Right","Rear","Left"];
+      const delta=c==="right face"?1:c==="left face"?3:2;
+      state.direction=names[(turns[state.direction]+delta)%4];
+      const turn=c==='right face'?90:c==='left face'?-90:180;
+      state.flightAngle+=turn;state.ccAngle+=turn===180?180:-turn;
+      if(c==="right face"&&state.formation==='line'){
+        state.pivoted=true;state.ccRear=false;autoMarchView=true;
+        state.formation="column";
+        state.cameraRotation=0;
+        state.worldRotation=0;
+        result="Flight executes Right Face in place. Guidon Bearer repositions; camera remains fixed.";
+      }else if(c==='left face'&&state.formation==='column'&&state.direction==='Front'){
+        stationaryReturn=true;autoMarchView=false;
+        state.formation='line';state.pivoted=false;state.ccRear=false;returningView=true;
+        state.flightAngle=0;state.ccAngle=180;
+        result='Flight executes Left Face in place, then the view returns to Line Formation.';
+      }else{
+        state.worldRotation=0;
+        result=c==="about face"?
+          "Flight executes About Face and turns 180 degrees from its current heading.":
+          "Flight executes "+(c==="right face"?"Right Face.":"Left Face.");
+      }
+    }
+  }else if(c==="forward march"||c==="forward"){
+    if(state.position!=="Attention"){ok=false;result="Return the flight to Attention before marching."}
+    else if(state.movement==="Marching"){ok=false;result="Flight is already marching."}
+    else if(state.formation!=="column"||(state.pivoted&&state.direction!=="Right")){
+      ok=false;result="Execute Right, FACE first to enter Column Formation before Forward, MARCH.";
+    }else{
+      state.movement="Marching";
+      if(autoMarchView){state.cameraRotation=-state.flightAngle;autoMarchView=false;result="Flight marches; camera aligns with the first marching heading.";}else{result="Flight marches with camera locked; use Rotate View to align it.";}
+    }
+  }else if(c==="flight halt"||c==="halt"){
+    if(state.movement!=="Marching"){ok=false;result="Flight is already halted."}
+    else{
+      state.movement="Halted";state.position="Attention";
+      result="Flight halts in Column Formation. The column view is retained.";
+    }
+  }else{
+    ok=false;result="Command not recognized. Try one from the command reference.";
+  }
+
+  $('formationCanvas').classList.toggle('stationary-return',stationaryReturn);
+  document.querySelector('.formation-field').classList.toggle('stationary-return',stationaryReturn);
+  render();
+  stationaryReturn=false;
+  if(ok&&(c==='flight halt'||c==='halt')){
+    document.querySelectorAll('#formationCanvas .sprite-person').forEach(node=>{
+      node.classList.remove('stomping');void node.offsetWidth;node.classList.add('stomping');
+      clearTimeout(node.stompTimer);node.stompTimer=setTimeout(()=>node.classList.remove('stomping'),460);
+    });
+  }
+  say(result,ok);addLog(raw,result);
+  $("commandInput").value="";$("commandInput").focus();
+}
+$('rotateView').addEventListener('click',()=>{if(returningView)return;$('formationCanvas').classList.remove('stationary-return');document.querySelector('.formation-field').classList.remove('stationary-return');state.cameraRotation=-state.flightAngle;$('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');});
+$("execute").addEventListener("click",execute);
+$("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")execute()});
+$("reset").addEventListener("click",()=>{
+  state.fallenOut=false;state.salute=false;autoMarchView=false;returningView=false;
+  state.pivoted=false;state.ccRear=false;
+  state.position="Attention";
+  state.direction="Front";
+  state.movement="Halted";
+  state.formation="line";
+  state.flightAngle=0;state.ccAngle=180;
+  state.cameraRotation=0;
+  state.worldRotation=0;
+  render();
+  say("Flight reset to Attention in Line Formation, facing the starting direction.",true);
+});
+$("clearLog").addEventListener("click",()=>{$("log").innerHTML="<div>No commands issued yet.</div>"});
+render();
+</script>
+
+</section>
+
+<section id="guideView" class="app-view guide-screen" hidden>
+  <nav class="top-nav">
+    <button class="secondary" data-view="home">Main Menu</button>
+    <div class="nav-links">
+      <button class="secondary" data-view="simulator">Simulator</button>
+      <button class="secondary" data-view="guide">Guide</button>
+    </div>
+  </nav>
+  <div class="guide-wrap">
+    <header class="guide-header">
+      <p class="eyebrow">REFERENCE LIBRARY</p>
+      <h1>Drill Guide</h1>
+      <p>Study the concepts and commands currently represented in this prototype.</p>
+    </header>
+
+    <div class="guide-notice">
+      <strong>Accuracy note:</strong> This first guide is limited to information represented in the uploaded Version 0.5 simulator file. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+    </div>
+
+    <nav class="guide-tabs" aria-label="Guide sections">
+      <button class="guide-tab active" data-guide="formations">Formations</button>
+      <button class="guide-tab" data-guide="commands">Commands</button>
+      <button class="guide-tab" data-guide="structure">Command Structure</button>
+      <button class="guide-tab" data-guide="personnel">Personnel</button>
+    </nav>
+
+    <section class="guide-section" id="guide-formations">
+      <h2>Two Flight Formations</h2>
+      <p>The simulator currently supports Line Formation as the starting formation and Column Formation for marching. Both use the same 10-person roster.</p>
+      <div class="formation-reference-grid">
+        <article class="formation-reference-card">
+          <h3>1. Line Formation</h3><span class="status-tag primary-tag">Default starting formation</span>
+          <div class="mini-formation line-mini" aria-label="line formation"></div>
+          
+        </article>
+        <article class="formation-reference-card">
+          <h3>2. Column Formation</h3><span class="status-tag primary-tag">Marching formation</span>
+          <div class="mini-formation column-mini" aria-label="column formation"></div>
+          
+        </article>
+      </div>
+      <p class="guide-caution">The simulator uses a fixed three-element, 10-person roster. Validate local positioning and execution details with the applicable drill reference and Detachment 330.</p>
+    </section>
+    <section class="guide-section" id="guide-commands" hidden>
+      <h2>Drill Commands</h2>
+      <p>These are the commands listed by the uploaded simulator prototype. The descriptions below summarize the prototype's modeled response, not a complete official execution procedure.</p>
+      <div class="command-guide-list">
+        <article><div><span class="category">Attention and Rest</span><h3>Flight, ATTENTION</h3><p>The prototype sets the flight's position to Attention and movement to Halted.</p></div><button data-practice="Flight, ATTENTION">Practice</button></article>
+        <article><div><span class="category">Salutes</span><h3>Present, ARMS</h3><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p></div><button data-practice="Present, ARMS">Practice</button></article><article><div><span class="category">Salutes</span><h3>Order, ARMS</h3><p>Commander lowers salute first, then the flight.</p></div><button data-practice="Order, ARMS">Practice</button></article><article><div><span class="category">Attention and Rest</span><h3>Parade, REST</h3><p>The prototype sets the flight's position to Parade Rest when halted.</p></div><button data-practice="Parade, REST">Practice</button></article>
+        <article><div><span class="category">Attention and Rest</span><h3>AT EASE</h3><p>The prototype changes the flight's position to At Ease when halted.</p></div><button data-practice="AT EASE">Practice</button></article>
+        <article><div><span class="category">Attention and Rest</span><h3>REST</h3><p>The prototype changes the flight's position to Rest when halted.</p></div><button data-practice="REST">Practice</button></article>
+        <article><div><span class="category">Facing Movements</span><h3>Right, FACE</h3><p>Modeled as a 90-degree turn to the right from the current heading.</p></div><button data-practice="Right, FACE">Practice</button></article>
+        <article><div><span class="category">Facing Movements</span><h3>Left, FACE</h3><p>Modeled as a 90-degree turn to the left from the current heading.</p></div><button data-practice="Left, FACE">Practice</button></article>
+        <article><div><span class="category">Facing Movements</span><h3>About, FACE</h3><p>Modeled as a 180-degree turn from the current heading.</p></div><button data-practice="About, FACE">Practice</button></article>
+        <article><div><span class="category">Commander Positioning</span><h3>Rear 2/3</h3><p>Move CC to the marching post from a halted column.</p></div><button data-practice="Rear 2/3">Practice</button></article><article><div><span class="category">Marching Movements</span><h3>Forward, MARCH</h3><p>The prototype starts marching in the current facing direction.</p></div><button data-practice="Forward, MARCH">Practice</button></article>
+        <article><div><span class="category">Halt</span><h3>Flight, HALT</h3><p>The prototype halts the flight when it is marching.</p></div><button data-practice="Flight, HALT">Practice</button></article>
+        <article><div><span class="category">Formation</span><h3>Flight, in three elements, line formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, line formation, FALL IN">Practice</button></article>
+        <article><div><span class="category">Formation</span><h3>Flight, in three elements, column formation, FALL IN</h3><p>Walk to assigned positions and assume Attention.</p></div><button data-practice="Flight, in three elements, column formation, FALL IN">Practice</button></article>
+        <article><div><span class="category">Formation</span><h3>FALL OUT</h3><p>In this simulator, halted personnel leave formation while the commander remains. Use a FALL IN command to reform.</p></div><button data-practice="FALL OUT">Practice</button></article>
+      </div>
+      <p class="guide-caution">The prototype currently models overall command outcomes. It does not yet animate individual footwork, cadence, or every required execution detail.</p>
+    </section>
+
+    <section class="guide-section" id="guide-structure" hidden>
+      <h2>Command Structure</h2>
+      <article class="guide-card">
+        <h3>Preparatory command and command of execution</h3>
+        <p>Many drill commands use a preparatory command to identify the movement and a command of execution to signal when to perform it. The uploaded simulator file lists command examples but does not explain the full rules for delivery, timing, or vocal execution.</p>
+        <p><strong>Example shown in the prototype:</strong> “Right, FACE.” The command text is listed as an example; consult the official drill reference for authoritative delivery and execution requirements.</p>
+        <span class="status-tag">Detailed procedures require source verification</span>
+      </article>
+    </section>
+
+    <section class="guide-section" id="guide-personnel" hidden>
+      <h2>Personnel and Positions</h2>
+      <div class="guide-grid">
+        <article class="guide-card"><h3>Flight Commander</h3><p>Shown as a distinct figure in the simulator. The uploaded prototype labels the figure but does not define its official post or full responsibilities.</p></article>
+        <article class="guide-card"><h3>Guide</h3><p>The simulator currently displays “Guide / Guidon Bearer” together. The uploaded file does not establish whether these are the same role or define the Guide's official position.</p></article>
+        <article class="guide-card"><h3>Guidon Bearer</h3><p>A guidon is depicted beside the combined Guide / Guidon Bearer figure. The exact post and relationship to the Guide require confirmation from the official reference and Detachment 330 guidance.</p></article>
+        <article class="guide-card"><h3>Element Leaders</h3><p>The first person marker in each of the three displayed elements is visually distinguished as that element's leader. Exact official positions and duties need source verification.</p></article>
+        <article class="guide-card"><h3>Flight Members</h3><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
+        <article class="guide-card"><h3>Flight Sergeant</h3><p>Not separately represented in the uploaded simulator layout. Its post and responsibilities should be added only after checking the authoritative reference.</p><span class="status-tag">Reference verification needed</span></article>
+      </div>
+    </section>
+    <footer class="guide-footer">Training aid in development. Verify procedures with DAFPAM 34-1203 and applicable Detachment 330 instruction before treating this guide as authoritative.</footer>
+  </div>
+</section>
+
+<style>
+[hidden]{display:none!important}
+.app-view{min-height:100vh}
+.home-screen{background:radial-gradient(circle at 50% 25%,#263f5c 0,#14243a 48%,#0c1728 100%);color:#fff;display:grid;place-items:center;padding:34px 20px}
+.home-content{width:min(900px,100%);text-align:center}
+.crest{width:58px;height:58px;margin:0 auto 18px;border:1px solid #b99b59;border-radius:50%;display:grid;place-items:center;color:#d8bb77;font-size:28px}
+.eyebrow{letter-spacing:.2em;font-size:11px;font-weight:800;color:#d8bb77}
+.home-content h1{font-size:clamp(30px,5vw,54px);line-height:1.08;margin:12px 0}
+.tagline{font-size:18px;color:#d8bb77;font-weight:700;letter-spacing:.08em}
+.home-description{color:#d1dbe7;max-width:570px;margin:18px auto 34px}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:650px;margin:auto}
+.home-card{min-height:190px;background:#203954;border:1px solid #526982;border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .18s,border-color .18s}
+.home-card:hover{transform:translateY(-4px);border-color:#d8bb77;filter:none}
+.home-card strong{font-size:19px;letter-spacing:.08em}
+.home-card span:last-child{font-size:13px;color:#d2dce8;font-weight:400}
+.home-icon{font-size:28px;color:#d8bb77}
+.home-footnote{font-size:12px;color:#9eafc1;margin-top:35px}
+.top-nav{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;justify-content:space-between;gap:12px}
+.nav-links{display:flex;gap:8px}
+.guide-screen{background:#f3f5f8}
+.guide-wrap{max-width:1100px;margin:0 auto;padding:8px 18px 40px}
+.guide-header{background:#101d33;color:white;padding:28px;border-radius:14px;border-bottom:4px solid #e1b95b}
+.guide-header h1{margin:4px 0;font-size:32px}.guide-header p:last-child{color:#cbd6e3}
+.guide-notice,.guide-caution{margin:18px 0;padding:14px 16px;border-left:4px solid #d1a94f;background:#fff8e8;border-radius:8px;color:#5b4a28;font-size:13px}
+.guide-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.guide-tab{background:#e6ebf1;color:#26384e}.guide-tab.active{background:#234a72;color:white}
+.guide-section h2{font-size:23px;margin:18px 0 8px}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.guide-card,.command-guide-list article{background:#fff;border:1px solid #d8dee7;border-radius:12px;padding:17px}
+.guide-card h3,.command-guide-list h3{margin:0 0 8px;color:#203e60}
+.guide-card p,.command-guide-list p{margin:6px 0;color:#536174;font-size:14px}
+.status-tag,.category{font-size:11px;font-weight:700;color:#775d24;background:#f7edcf;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:8px}
+.formation-demo{background:#fff;border:1px solid #d8dee7;border-radius:12px;padding:18px;margin-top:14px;text-align:center}
+.demo-label{font-size:12px;color:#657386;margin-bottom:15px}
+.demo-staff{display:flex;justify-content:center;gap:45px;margin-bottom:20px}
+.demo-person{background:#e8eef5;border-radius:9px;padding:8px 12px;color:#234a72;font-weight:800}
+.demo-person small{font-weight:400;font-size:10px}
+.guide-person{background:#f7edcf;color:#775d24}
+.demo-flight{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border:1px dashed #aebaca;border-radius:10px;padding:14px}
+.demo-flight>div{display:flex;flex-direction:column;align-items:center;gap:7px;color:#234a72}
+.demo-flight i{font-style:normal;color:#315b82;font-size:20px}
+.demo-flight i:first-of-type{color:#b18a35}
+.formation-demo>small{display:block;color:#657386;margin-top:14px}
+.command-guide-list{display:grid;gap:10px;margin-top:14px}
+.command-guide-list article{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.command-guide-list article button{flex:none}
+.command-guide-list .category{margin:0 0 7px}
+.guide-footer{margin-top:30px;color:#657386;font-size:12px}
+@media(max-width:650px){.home-actions,.guide-grid{grid-template-columns:1fr}.home-card{min-height:145px}.command-guide-list article{align-items:flex-start;flex-direction:column}.demo-flight{gap:4px;padding:8px}.demo-staff{gap:18px}}
+</style>
+
+<script>
+(function(){
+  const views={home:document.getElementById('homeView'),simulator:document.getElementById('simulatorView'),guide:document.getElementById('guideView')};
+  function showView(name){
+    Object.entries(views).forEach(([key,node])=>{if(node)node.hidden=key!==name;});
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
+  document.querySelectorAll('[data-guide]').forEach(button=>button.addEventListener('click',()=>{
+    document.querySelectorAll('[data-guide]').forEach(tab=>tab.classList.toggle('active',tab===button));
+    document.querySelectorAll('.guide-section').forEach(section=>section.hidden=section.id!=='guide-'+button.dataset.guide);
+  }));
+  document.querySelectorAll('[data-practice]').forEach(button=>button.addEventListener('click',()=>{
+    showView('simulator');
+    const input=document.getElementById('commandInput');
+    input.value=button.dataset.practice;
+    input.focus();
+  }));
+  showView('home');
+})();
+</script>
+
+<style>:root{--sprite-cc:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjE5IiB5PSI1MCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjIwIiByeD0iMSIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjQ2IiByeD0iMTkiIHJ5PSIyNSIgZmlsbD0iIzY2NiIgc3Ryb2tlPSIjMjAyOTM2Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSI2MiIgcj0iMjciIGZpbGw9IiMwODBiMTAiIHN0cm9rZT0iIzIwMjkzNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=);--sprite-person:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjE5IiB5PSI1MCIgd2lkdGg9IjkyIiBoZWlnaHQ9IjIwIiByeD0iMSIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjYwIiByeD0iMjUiIHJ5PSIyNSIgZmlsbD0iI2UxZTVlOCIgc3Ryb2tlPSIjMjAyOTM2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjYwIiByeD0iMTciIHJ5PSIyMyIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==);--sprite-gb:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik05OSA0M1Y5IiBzdHJva2U9IiM5ODcwMjQiIHN0cm9rZS13aWR0aD0iNCIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iOSIgcj0iNCIgZmlsbD0iI2U5YmM1NCIgc3Ryb2tlPSIjMjAyOTM2Ii8+PHBhdGggZD0iTTEwMSAxNCBRMTE1IDIwIDEyOSAxMiBMMTIxIDI1IEwxMjkgMzYgUTExNSA0MiAxMDEgMzVaIiBmaWxsPSJ1cmwoI2dvbGQpIiBzdHJva2U9IiMyMDI5MzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iMjUiIHk9IjUwIiB3aWR0aD0iODAiIGhlaWdodD0iMjAiIHJ4PSI1IiBmaWxsPSJ1cmwoI2JsdWUpIiBzdHJva2U9IiMxNDJiNDgiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTg2IDU5IEw5OSA1OSBMOTkgNDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MmI0OCIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTg2IDU5IEw5OSA1OSBMOTkgNDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE3NGY4NSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI5OSIgY3k9IjQzIiByPSI1IiBmaWxsPSIjZTFlNWU4IiBzdHJva2U9IiMxNDJiNDgiLz48ZWxsaXBzZSBjeD0iNjUiIGN5PSI2MCIgcng9IjI0IiByeT0iMjQiIGZpbGw9IiNlMWU1ZTgiIHN0cm9rZT0iIzIwMjkzNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48ZWxsaXBzZSBjeD0iNjUiIGN5PSI2MCIgcng9IjE2IiByeT0iMjkiIGZpbGw9InVybCgjYmx1ZSkiIHN0cm9rZT0iIzE0MmI0OCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=);}
+.formation-canvas,.mini-formation{display:block;position:relative;transform:none;overflow:visible;padding:0;}
+.formation-canvas{width:min(100%,440px);height:360px;flex-basis:360px;}
+.sprite-person{position:absolute;width:24%;height:24%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:left .55s ease,top .55s ease;}
+.sprite-art{width:100%;height:100%;background:var(--sprite-person) center/contain no-repeat;transform:rotate(var(--heading));transition:transform .35s ease;}
+.sprite-person.cc .sprite-art{background-image:var(--sprite-cc)}.sprite-person.guidon .sprite-art{background-image:var(--sprite-gb)}
+.sprite-person small{position:absolute;bottom:0;font-size:11px;font-weight:800;color:#172334;line-height:1;}
+.mini-formation .sprite-person small{font-size:9px}.mini-formation .sprite-person{transition:none}
+.legend-swatch{width:30px;height:25px;border:0;border-radius:0;background:var(--sprite-person) center/contain no-repeat}.legend-swatch.cc{background-image:var(--sprite-cc)}.legend-swatch.gb{background-image:var(--sprite-gb)}
+@media(max-width:650px){.formation-canvas{height:290px;flex-basis:290px}}
+#formationCanvas{width:min(100%,360px);height:auto;aspect-ratio:1;flex:0 0 auto;min-height:0;transform:rotate(var(--camera-rotation,0deg));transition:transform .65s ease;}
+#formationCanvas .sprite-person small{transform:rotate(calc(-1 * var(--camera-rotation,0deg)));transition:transform .65s ease;}
+@media(max-width:650px){#formationCanvas{width:min(100%,290px)}}
+</style><script>populate(document.querySelector(".line-mini"),"line",false);populate(document.querySelector(".column-mini"),"column",false);</script><style>
+/* Full-field ground plane, extending beyond the viewport during camera turns. */
+.field.formation-field{height:clamp(680px,82vh,1000px);overflow:hidden;isolation:isolate;}
+.field.formation-field:before{inset:-100%;background-image:linear-gradient(to right,#8398ad42 1px,transparent 1px),linear-gradient(to bottom,#8398ad42 1px,transparent 1px);background-size:24px 24px;transform:rotate(var(--camera-rotation,0deg));transition:transform .65s ease;}
+#formationCanvas{width:min(82%,440px);height:auto;aspect-ratio:1;flex:0 0 auto;margin:auto;z-index:1;}
+#formationCanvas .sprite-art{isolation:isolate;}
+/* Short, narrow legs under the unchanged top-down torso. Boots point forward. */
+#formationCanvas .step-foot{display:none;position:absolute;top:42%;width:9%;height:17%;border:0;border-radius:40%;background:#174571;z-index:-1;transform-origin:center;}
+#formationCanvas .step-foot.left{left:39%;}#formationCanvas .step-foot.right{right:39%;}
+#formationCanvas .step-foot b{position:absolute;top:-5%;left:-10%;width:120%;height:55%;border-radius:48% 48% 30% 30%;background:#172334;}
+#formationCanvas .cc .step-foot{background:#252c36;}
+#formationCanvas .walking .step-foot{display:block;animation:topstride .72s infinite ease-in-out;}
+#formationCanvas .walking .step-foot.right{animation-delay:-.36s;}
+#formationCanvas .walking .sprite-art{animation:none;}
+@keyframes topstride{0%,100%{transform:translateY(-135%) scaleY(1.35)}50%{transform:translateY(135%) scaleY(1.35)}}
+#formationCanvas .stomping .step-foot{display:block;animation:topplant .44s ease-out both;}
+#formationCanvas .stomping .step-foot.right{animation-name:topplantrear;}
+#formationCanvas .stomping .sprite-art{animation:haltimpact .44s ease-out;}
+@keyframes topplant{0%{transform:translateY(-135%) scaleY(1.35)}70%,100%{transform:translateY(0)}}
+@keyframes topplantrear{0%{transform:translateY(135%) scaleY(1.35)}75%,100%{transform:translateY(0)}}
+@keyframes haltimpact{0%,65%,100%{scale:1}80%{scale:.97}}
+@media(max-width:650px){.field.formation-field{height:680px}#formationCanvas{width:min(90%,350px)}}
+@media(prefers-reduced-motion:reduce){#formationCanvas .walking .step-foot,#formationCanvas .stomping .step-foot,#formationCanvas .stomping .sprite-art{animation:none}}
+</style><style>
+:root{--torso-cc:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjI1IiB5PSI1MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjIwIiByeD0iMSIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjQ2IiByeD0iMTkiIHJ5PSIyNSIgZmlsbD0iIzY2NiIgc3Ryb2tlPSIjMjAyOTM2Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSI2MiIgcj0iMjciIGZpbGw9IiMwODBiMTAiIHN0cm9rZT0iIzIwMjkzNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=);--torso-person:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjI1IiB5PSI1MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjIwIiByeD0iMSIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjYwIiByeD0iMjUiIHJ5PSIyNSIgZmlsbD0iI2UxZTVlOCIgc3Ryb2tlPSIjMjAyOTM2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjYwIiByeD0iMTciIHJ5PSIyMyIgZmlsbD0idXJsKCNibHVlKSIgc3Ryb2tlPSIjMTQyYjQ4IiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==);--torso-gb:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiPjxzdG9wIHN0b3AtY29sb3I9IiMxNzRmODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODM2NjMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Y0ZDQ3NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q1YTIzZCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik05OSA0M1Y5IiBzdHJva2U9IiM5ODcwMjQiIHN0cm9rZS13aWR0aD0iNCIvPjxjaXJjbGUgY3g9Ijk5IiBjeT0iOSIgcj0iNCIgZmlsbD0iI2U5YmM1NCIgc3Ryb2tlPSIjMjAyOTM2Ii8+PHBhdGggZD0iTTEwMSAxNCBRMTE1IDIwIDEyOSAxMiBMMTIxIDI1IEwxMjkgMzYgUTExNSA0MiAxMDEgMzVaIiBmaWxsPSJ1cmwoI2dvbGQpIiBzdHJva2U9IiMyMDI5MzYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iMjUiIHk9IjUwIiB3aWR0aD0iODAiIGhlaWdodD0iMjAiIHJ4PSI1IiBmaWxsPSJ1cmwoI2JsdWUpIiBzdHJva2U9IiMxNDJiNDgiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTg2IDU5IEw5OSA1OSBMOTkgNDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MmI0OCIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTg2IDU5IEw5OSA1OSBMOTkgNDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE3NGY4NSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI5OSIgY3k9IjQzIiByPSI1IiBmaWxsPSIjZTFlNWU4IiBzdHJva2U9IiMxNDJiNDgiLz48ZWxsaXBzZSBjeD0iNjUiIGN5PSI2MCIgcng9IjI0IiByeT0iMjQiIGZpbGw9IiNlMWU1ZTgiIHN0cm9rZT0iIzIwMjkzNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48ZWxsaXBzZSBjeD0iNjUiIGN5PSI2MCIgcng9IjE2IiByeT0iMjkiIGZpbGw9InVybCgjYmx1ZSkiIHN0cm9rZT0iIzE0MmI0OCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=)}
+#formationCanvas .sprite-art{background:none!important;isolation:isolate;--body:var(--sprite-person);--torso:var(--torso-person);}
+#formationCanvas .cc .sprite-art{--body:var(--sprite-cc);--torso:var(--torso-cc)}
+#formationCanvas .guidon .sprite-art{--body:var(--sprite-gb);--torso:var(--torso-gb)}
+#formationCanvas .sprite-art::after{content:"";position:absolute;inset:0;background:var(--body) center/contain no-repeat;z-index:3;pointer-events:none;}
+#formationCanvas .walking .sprite-art::after{background-image:var(--torso)}
+#formationCanvas .step-foot{z-index:0;top:42%;height:16%;width:8%;}
+#formationCanvas .swing-arm{display:none;position:absolute;top:37%;width:14%;height:25%;border-radius:38%;background:linear-gradient(90deg,#174f85,#083663);border:1px solid #142b48;z-index:1;}
+#formationCanvas .swing-arm.left{left:12%}#formationCanvas .swing-arm.right{right:12%}
+#formationCanvas .walking .swing-arm{display:block;animation:armswing .72s infinite ease-in-out;}
+#formationCanvas .walking .swing-arm.left{animation-delay:-.36s;}
+#formationCanvas .guidon .swing-arm.right{display:none;}
+@keyframes armswing{0%,100%{transform:translateY(-85%) rotate(-7deg)}50%{transform:translateY(85%) rotate(7deg)}}
+.field.formation-field:before{background-position:var(--ground-x,0px) var(--ground-y,0px);}
+@media(prefers-reduced-motion:reduce){#formationCanvas .walking .swing-arm{animation:none}}
+</style><script>
+(()=>{let x=0,y=0,last=0;const field=document.querySelector('.formation-field');function frame(t){const dt=Math.min(50,t-last||0);last=t;if(state.movement==='Marching'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a=state.flightAngle*Math.PI/180;x=(x-Math.sin(a)*dt*.045)%24;y=(y+Math.cos(a)*dt*.045)%24;field.style.setProperty('--ground-x',x+'px');field.style.setProperty('--ground-y',y+'px');}requestAnimationFrame(frame);}requestAnimationFrame(frame);})();
+</script><style>
+/* Shoulder-anchored limbs, local to each rotating sprite. */
+#formationCanvas .sprite-art::after{background-image:var(--torso);}
+#formationCanvas .swing-arm{display:block;top:42%;height:10%;width:22%;border-radius:40%;z-index:2;transition:transform .32s ease;}
+#formationCanvas .swing-arm.left{left:10%;transform-origin:95% 50%;}
+#formationCanvas .swing-arm.right{right:10%;transform-origin:5% 50%;}
+#formationCanvas .walking .swing-arm.left{animation:attachedLeft .72s infinite ease-in-out;}
+#formationCanvas .walking .swing-arm.right{animation:attachedRight .72s infinite ease-in-out;}
+@keyframes attachedLeft{0%,100%{transform:rotate(48deg)}50%{transform:rotate(-48deg)}}
+@keyframes attachedRight{0%,100%{transform:rotate(48deg)}50%{transform:rotate(-48deg)}}
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(-105deg);z-index:4;}
+#formationCanvas .sprite-person:not(.cc) .swing-arm.right{transition-delay:.38s;}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-125deg);z-index:2;}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(125deg);z-index:2;}
+#formationCanvas .parade-pose .step-foot{display:block;top:55%;height:18%;transition:transform .3s ease;}
+#formationCanvas .parade-pose .step-foot.left{transform:translateX(-135%);}
+#formationCanvas .parade-pose .step-foot.right{transform:translateX(0);}
+#formationCanvas .guidon .swing-arm.right{display:none;}
+@media(prefers-reduced-motion:reduce){#formationCanvas .swing-arm{animation:none!important;transition:none!important;}}
+</style><style>
+#formationCanvas .sprite-person{transition-delay:var(--position-delay,0ms),var(--position-delay,0ms)}
+#formationCanvas.stationary-return,.field.formation-field.stationary-return:before,#formationCanvas.stationary-return .sprite-person small{transition-delay:350ms}
+</style>
+<style>
+/* Compact shoulder-attached arms, foreshortened in the top-down view. */
+#formationCanvas .swing-arm{top:46%;width:10%;height:23%;border-radius:45%;transform-origin:50% 12%;z-index:2;}
+#formationCanvas .swing-arm.left{left:25%;transform-origin:50% 12%;}
+#formationCanvas .swing-arm.right{right:25%;transform-origin:50% 12%;}
+#formationCanvas .cc .swing-arm{background:#222b36;}
+#formationCanvas .walking .swing-arm.left{animation:strideArm .72s infinite ease-in-out;animation-delay:-.36s;}
+#formationCanvas .walking .swing-arm.right{animation:strideArm .72s infinite ease-in-out;animation-delay:0s;}
+@keyframes strideArm{0%,100%{transform:scaleY(-1.15)}25%,75%{transform:scaleY(.35)}50%{transform:scaleY(1.15)}}
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(145deg);}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-35deg);}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(35deg);}
+#formationCanvas .guidon .swing-arm.right{display:none;}
+#rotateView{flex:none;white-space:nowrap;font-size:11px;}
+</style><style>
+#rotateView{background:#234a72;color:white;border:1px solid #16395e;font-weight:700}
+#formationCanvas .swing-arm{top:49%;width:10%;height:23%;border-radius:45%;transform-origin:50% 0%;transform:scaleY(.22);transition:transform .32s ease;z-index:2;}
+#formationCanvas .swing-arm.left{left:25%;transform-origin:50% 0%}#formationCanvas .swing-arm.right{right:25%;transform-origin:50% 0%}
+#formationCanvas .walking .swing-arm.left{animation:arm24 .72s infinite ease-in-out;animation-delay:-.36s}
+#formationCanvas .walking .swing-arm.right{animation:arm24 .72s infinite ease-in-out;animation-delay:0s}
+@keyframes arm24{0%,100%{transform:scaleY(-1.25)}25%,75%{transform:scaleY(.18)}50%{transform:scaleY(1.25)}}
+/* Left leg leads at phase zero; right arm leads with it. */
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(-145deg) scaleY(1.3);z-index:4}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-32deg) scaleY(1.55);z-index:4}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(32deg) scaleY(1.55);z-index:4}
+#formationCanvas .parade-pose .swing-arm:after{content:"";position:absolute;bottom:-9%;left:5%;width:90%;height:25%;background:#e1e5e8;border-radius:50%}
+#formationCanvas .guidon .swing-arm.right{display:none}
+</style><style>
+#formationCanvas .pose-limbs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+#formationCanvas .pose-limbs g{opacity:0;transition:opacity .18s ease}
+#formationCanvas .pose-limbs path{stroke:#174f85;stroke-width:20}
+#formationCanvas .pose-limbs .hand{r:7px;fill:#bfc5cb;stroke:#142b48;stroke-width:1}
+#formationCanvas .parade-pose .rear-hands{opacity:1}
+#formationCanvas .parade-pose .swing-arm{visibility:hidden}
+#formationCanvas .guidon .rear-right{display:none}
+#formationCanvas .salute-pose .saluting{opacity:1}
+#formationCanvas .salute-pose .pose-limbs{z-index:4}
+#formationCanvas .salute-pose .swing-arm.right{visibility:hidden}
+#formationCanvas .sprite-person:not(.cc) .saluting{transition-delay:.38s}
+#formationCanvas .cc .saluting path{stroke:#222b36}
+#formationCanvas .swing-arm.left{left:19%}#formationCanvas .swing-arm.right{right:19%}
+#formationCanvas .parade-pose .sprite-art::after{z-index:3}
+</style>
+<script>
+(()=>{
+ const canvas=document.getElementById('formationCanvas');
+ const poses={saluting:[[100,60,100,61,100,62],[100,60,116,52,115,38],[100,60,115,43,77,25]],'rear-left':[[30,60,30,61,30,62],[30,60,24,82,32,94],[30,60,30,83,73,94]],'rear-right':[[100,60,100,61,100,62],[100,60,106,82,98,94],[100,60,100,83,57,94]]};
+ const active=new WeakMap();
+ function draw(path,hand,v){path.setAttribute('d',`M${v[0]} ${v[1]} L${v[2]} ${v[3]} L${v[4]} ${v[5]}`);hand.setAttribute('cx',v[4]);hand.setAttribute('cy',v[5]);}
+ function animate(node,groupName,on,delay){
+ const group=node.querySelector('.'+groupName);if(!group)return;
+ const old=active.get(group);if(old)cancelAnimationFrame(old.frame);
+ const entries=groupName==='saluting'?[[group.querySelector('path'),group.querySelector('circle'),poses.saluting]]:['rear-left','rear-right'].map(k=>[group.querySelector('path.'+k),group.querySelector('circle.'+k),poses[k]]);
+ const from=old?old.progress:0;const to=on?1:0;const start=performance.now()+delay;const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:220;
+ const run={progress:from,frame:0};active.set(group,run);
+ function tick(now){const t=Math.max(0,Math.min(1,(now-start)/duration));const eased=t*t*(3-2*t);const q=from+(to-from)*eased;run.progress=q;group.style.opacity=q>0?'1':'0';
+ for(const [path,hand,frames] of entries){const a=q<.5?0:1;const f=q*2-a;draw(path,hand,frames[a].map((v,i)=>v+(frames[a+1][i]-v)*f));}
+ if(t<1)run.frame=requestAnimationFrame(tick);else group.style.opacity=on?'1':'0';}
+ run.frame=requestAnimationFrame(tick);
+ }
+ const seen=new WeakMap();function scan(){canvas.querySelectorAll('.sprite-person').forEach(node=>{const next=[node.classList.contains('salute-pose'),node.classList.contains('parade-pose')];const prev=seen.get(node)||[false,false];if(next[0]!==prev[0])animate(node,'saluting',next[0],node.classList.contains('cc')?0:380);if(next[1]!==prev[1])animate(node,'rear-hands',next[1],0);seen.set(node,next);});}
+ new MutationObserver(scan).observe(canvas,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});scan();
+})();
+</script><style>
+#formationCanvas .pose-limbs g{transition:none;opacity:0}
+#formationCanvas .salute-pose .saluting,#formationCanvas .parade-pose .rear-hands{opacity:0}
+#formationCanvas .pose-limbs{z-index:2}
+#formationCanvas .salute-pose .pose-limbs{z-index:4}
+#formationCanvas .step-foot{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+</style>
+<style>
+#formationCanvas .saluting path{stroke-linecap:butt;stroke-linejoin:bevel}
+#formationCanvas .saluting .hand{r:8px}
+</style>
+</body></html>

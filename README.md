@@ -24,7 +24,7 @@ Major releases retain a playable HTML snapshot. Minor fixes are grouped under th
 - **Pending:** Live desktop/mobile visual testing and foot-sliding verification; environmental effects and Training Academy deferred.
 
 ### Version 3.53 — Main Menu Overhaul
-Historical HTML snapshot not yet recovered.
+[Play archived V3.53](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.53.html)
 - **Main Menu:** Cinematic blue theme, illustrated Armory backdrop, animated ten-person column using simulator slots, corrected guidon arm, creator footer and responsive navigation.
 - **Features:** Settings with background animation toggle, About and Version History dialogs; existing Simulator and Guide routes retained.
 - **Preserved:** Simulation mechanics, Guide and Golden Version 3.37.
@@ -32,7 +32,7 @@ Historical HTML snapshot not yet recovered.
 - **Roadmap:** Training Academy deferred.
 
 ### Version 3.51–3.52 — Formation Logic Correction
-Historical HTML snapshot not yet recovered.
+[Play archived V3.52](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.52.html)
 - **v3.52:** Restored earlier guidon placement logic adapted to base layout; unconventional sequences remain unverified.
 - **Facing:** Line/column classification derived from actual element alignment and heading, including repeated and mixed turns.
 - **Personnel:** Fixed base slots during facing movements; heading-aware guidon placement and CC marching-post tracking.
@@ -40,20 +40,20 @@ Historical HTML snapshot not yet recovered.
 - **Limitations:** Browser animation, edge spacing and nonstandard commander/guidon posts require visual and local drill validation.
 
 ### Version 3.50 — Page Routing
-Historical HTML snapshot not yet recovered.
+[Play archived V3.50](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.50.html)
 - **Navigation:** Dedicated URLs for [Main Menu](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/#home), [Simulator](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/#simulator) and [Guide](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/#guide).
 - **Refresh and history:** Selected page retained on refresh; browser back/forward and direct bookmarks supported.
 - **Preserved:** Existing layouts, drill mechanics and Guide Practice navigation. Active simulation state is not saved on refresh.
 
 ### Version 3.49 — Mobile Optimization
-Historical HTML snapshot not yet recovered.
+[Play archived V3.49](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.49.html)
 - **Responsive layout:** Stacked tablet/mobile panels and proportionally scaled mobile formation canvas.
 - **Mobile controls:** Collapsible personnel and command references, larger touch targets and adaptive command input.
 - **Guide:** Responsive tabs, cards and formation diagrams.
 - **Preserved:** Desktop styling, personnel artwork and drill mechanics.
 
 ### Version 3.48 — Aesthetic Remark
-Historical HTML snapshot not yet recovered.
+[Play archived V3.48](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.48.html)
 
 - **Simulator interface**
   - v3.48 — Matching Tactical Navy simulation panel, status tiles and controls.
@@ -86,6 +86,24 @@ Historical HTML snapshot not yet recovered.
   - Main Menu, Simulator and Guide, including command practice and accuracy notes.
 
 Golden Version 3.37 is preserved separately from ongoing development.
+
+### Version 3.25 — Marching Animation
+[Play archived V3.25](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.25.html)
+- **Marching:** Subtle synchronized shoulder rotation, alternating arm swing and shoulder-anchored sleeves (v3.24–3.25).
+- **Parade rest:** Refined static silhouette and guidon left-arm pose (v3.20–3.23).
+
+### Version 3.10 — Salute and Guide Refinement
+[Play archived V3.10](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.10.html)
+- **Artwork:** Tight diagonal salute and original torso artwork preserved (v3.9–3.10).
+- **Guide:** Updated to match simulator behavior (v3.8).
+
+### Version 3.0 — Articulated Salute
+[Play archived V3.0](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.0.html)
+- **Artwork:** Tapered articulated salute sleeves and flattened hand.
+
+### Version 2.8 — Early Salute Refinement
+[Play archived V2.8](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v2.8.html)
+- **Artwork:** Refined salute pose to match reference; earliest explicitly numbered build in the recovered index history.
 
 ## Experimental concepts
 
