@@ -9,6 +9,37 @@ Interactive AFROTC drill training simulator
 
 Major releases retain a playable HTML snapshot. Minor fixes are grouped under their release milestone. Archived builds are not overwritten; unreleased work is not listed as shipped.
 
+### Version 3.58 — Spectre Cadence Update (test build)
+[Play archived V3.58](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.58.html)
+
+#### Navigation — Spectre HUD Micro
+- Compact floating navigation with desktop hover and mobile tap controls.
+- Simulator, Cadence Trainer, Guidon Bearer Trainer, Drill Guide and Settings.
+
+#### Cadence gameplay
+- Five two-part commands with preparatory and execution taps.
+- Alternating illuminated feet at 120 SPM.
+- Randomized rotation, automatic progression, streaks and retries.
+
+#### Settings and customization
+- Recruit, Cadet and Expert difficulty; optional timing enforcement.
+- Anchored settings panel with integrated close button, blur and gameplay pause.
+- Audio preference placeholder; no sound implemented.
+
+#### Visual design
+- Deep navy and near-black palette with ice-blue accents.
+- Original cinematic menu artwork and existing movement logic retained.
+
+#### Mobile accessibility
+- Responsive layout, touch controls and larger navigation targets.
+- Physical device and browser testing pending.
+
+#### Development status
+- Placeholder scoreboard: C/AwesomeSauce, 67; no online leaderboard.
+- Timing uses the next same-foot strike as a provisional rule for the five commands.
+- Remaining footfall rules, terminology update, advanced marching and new sprites deferred.
+- V3.57 was a rejected menu experiment, retained as an archive but not active.
+
 ### Version 3.56 — Core Movement Overhaul (initial test build)
 [Play archived V3.56](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/versions/v3.56.html)
 - **Movement:** Dynamic commander facing, guidon destinations, Mark Time, halt timing and subtle drift/COVER.
