@@ -75,7 +75,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
     </div>
   </nav>
 
-<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.61<strong>FLIGHT SIMULATION</strong></div></header>
+<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.64<strong>FLIGHT SIMULATION</strong></div></header>
 <main>
 <section class="panel">
   <h2>Flight formation · Top view</h2>
@@ -199,6 +199,7 @@ const state={
   ccPost:null,
   ccRear:false,
   flightAngle:0, ccAngle:180,
+  guidonAngle:null, guidonPosition:null, guidonPhase:'stationary',
   position:"Attention",
   direction:"Front",
   movement:"Halted",
@@ -208,7 +209,9 @@ const state={
 };
 const $=id=>document.getElementById(id);
 const formationNames={line:"Line Formation",column:"Column Formation"};
-function formationLabel(){const q=((Math.round(state.flightAngle/90)%4)+4)%4;return (q>=2?"Inverted ":"")+formationNames[state.formation];}
+function quarterTurn(angle){return ((Math.round(angle/90)%4)+4)%4;}
+function formationPhase(base,angle){return (quarterTurn(angle)+(base==='column'?1:0))%4;}
+function formationLabel(){return (formationPhase(state.baseLayout,state.flightAngle)>=2?"Inverted ":"")+formationNames[state.formation];}
 
 // Ten persistent personnel, with independent positions and headings.
 const people=[['cc','CC'],['guidon','GB'],['deputy','DC'],['e1l','1E'],['e2l','2E'],['e3l','3E'],['d1','DT'],['d2','DT'],['d3','DT'],['d4','DT']];
@@ -218,28 +221,32 @@ const layouts={
 };
 const scattered={guidon:[3.65,.15],deputy:[-.15,3.65],e1l:[.05,.15],e2l:[3.65,1.15],e3l:[3.65,3.65],d1:[-.15,1.2],d2:[-.15,2.4],d3:[1.1,3.65],d4:[2.4,3.65]};
 const scatterBase=JSON.parse(JSON.stringify(scattered));
-function heading(id,formation){return id==='cc'?state.ccAngle:state.flightAngle;}
+function heading(id,formation){return id==='cc'?state.ccAngle:id==='guidon'?(state.guidonAngle??state.flightAngle):state.flightAngle;}
 let stationaryReturn=false;
 let returningView=false;
 function finishReturn(){state.cameraRotation=0; returningView=false; for(const el of [$("formationCanvas"),document.querySelector(".formation-field")]){el.classList.remove("stationary-return");el.style.setProperty("--camera-rotation","0deg");}}
 let autoMarchView=false;
 const huddleAngles={};
 function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.5);const centers=[[.15,.45],[2.9,.55],[1.65,3.15]].sort(()=>Math.random()-.5);const sizes=Math.random()<.5?[2,3,4]:[3,3,3];let k=0;centers.forEach(([x,y],g)=>{const phase=Math.random()*6.283;for(let j=0;j<sizes[g];j++){const a=phase+j*6.283/sizes[g],id=ids[k++];scattered[id]=[x+.53*Math.cos(a),y+.53*Math.sin(a)];huddleAngles[id]=Math.atan2(-Math.cos(a),Math.sin(a))*180/Math.PI;}});}
+// Det 330 formation phases: line, column, inverted line, inverted column.
 function facingGeometry(base,angle){
- const layout=layouts[base],q=((Math.round(angle/90)%4)+4)%4;
- const f=[[0,-1],[1,0],[0,1],[-1,0]][q],r=[-f[1],f[0]],dot=(p,v)=>p[0]*v[0]+p[1]*v[1];
- const leaders=[layout.e1l,layout.e2l,layout.e3l],line=dot(leaders[0],r)===dot(leaders[2],r);
- const anchor=leaders.reduce((a,b)=>dot(b,line?f:r)>dot(a,line?f:r)?b:a),v=line?r:f;
- const occupied=Object.entries(layout).filter(([id])=>id!=='guidon').map(([,p])=>p);
- let g=[anchor[0]+v[0],anchor[1]+v[1]];
- while(occupied.some(p=>p[0]===g[0]&&p[1]===g[1]))g=[g[0]+v[0],g[1]+v[1]];
- return {formation:line?'line':'column',guidon:g,direction:['Front','Right','Rear','Left'][q]};
+ const q=quarterTurn(angle),phase=formationPhase(base,angle),l=layouts[base];
+ // The GB is beside EL1 in normal line; all other phases use EL3.
+ // Both posts stay on the outside of the unmoving ranks.
+ const normal=phase===0,anchor=normal?l.e1l:l.e3l;
+ const post=base==='line'?[anchor[0]+1,anchor[1]]:[anchor[0],anchor[1]-1];
+ return {formation:phase%2===0?'line':'column',guidon:post,direction:['Front','Right','Rear','Left'][q],phase};
 }
-function guidonSlot(){
- const l=layouts[state.baseLayout], q=((Math.round(state.flightAngle/90)%4)+4)%4;
- if(state.baseLayout==='line')return q===0?[3,1]:[3,3];
- return q===0?[3,0]:q===1?[1,0]:[3,0];
+function guidonSlot(){return state.guidonPosition??facingGeometry(state.baseLayout,state.flightAngle).guidon;}
+function samePost(a,b){return a[0]===b[0]&&a[1]===b[1];}
+function planGuidonFacing(base,oldAngle,command){
+ const commandHeading=oldAngle+({ 'right face':90,'left face':-90,'about face':180 })[command];
+ const start=facingGeometry(base,oldAngle).guidon,destination=facingGeometry(base,commandHeading).guidon;
+ const relocate=!samePost(start,destination);
+ const travelHeading=relocate?Math.atan2(destination[0]-start[0],start[1]-destination[1])*180/Math.PI:commandHeading;
+ return {start,destination,commandHeading,travelHeading,relocate};
 }
+function resetGuidon(){state.guidonAngle=null;state.guidonPosition=null;state.guidonPhase='stationary';}
 function liveSlot(id){
  if(id==='guidon')return guidonSlot();
  if(id==='cc')return state.ccPost||(state.baseLayout==='column'?[2,-.65]:layouts.line.cc);
@@ -252,13 +259,53 @@ function ccFacing(){
 }
 function nearestAngle(from,to){return from+((to-from+540)%360+360)%360-180;}
 function cameraTo(a){state.cameraRotation=nearestAngle(state.cameraRotation,a);for(const el of [$('formationCanvas'),document.querySelector('.formation-field')])el.style.setProperty('--camera-rotation',state.cameraRotation+'deg');}
-function settle(token,after){
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(token!==generation)return;
+function waitForMotion(token){
+ return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(token!==generation){resolve(false);return;}
   const nodes=[...$('formationCanvas').querySelectorAll('.sprite-person')];
   const animations=nodes.flatMap(n=>n.getAnimations({subtree:true})).filter(a=>a.effect&&Number.isFinite(a.effect.getComputedTiming().endTime));
-  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(token!==generation)return;busy=false;if(after)after();});
- }));
+  Promise.allSettled(animations.map(a=>a.finished)).then(()=>resolve(token===generation));
+ })));
+}
+function settle(token,after){
+ waitForMotion(token).then(active=>{if(!active)return;busy=false;if(after)after();});
+}
+// Execute the commanded face first; subsequent turns use the GB's independent heading.
+async function runFacing(token,plan,after){
+ state.guidonPosition=plan.start;
+ state.guidonAngle=plan.commandHeading;
+ state.guidonPhase='command-face';
+ render();
+ if(!await waitForMotion(token))return;
+ if(plan.relocate){
+  // Face toward the destination before taking a step (the face-in-marching
+  // is shown as a separate pivot so its direction is clear to the trainee).
+  if(quarterTurn(plan.travelHeading)!==quarterTurn(plan.commandHeading)){
+   state.guidonPhase='travel-face';
+   state.guidonAngle=plan.travelHeading;
+   render();
+   if(!await waitForMotion(token))return;
+  }
+  state.guidonPhase='march';
+  state.guidonPosition=plan.destination;
+  render();
+  if(!await waitForMotion(token))return;
+  const gb=$('formationCanvas').querySelector('[data-person-id="guidon"]');
+  clearTimeout(gb.walkTimer);gb.classList.remove('walking');gb.classList.add('stomping');
+  state.guidonPhase='halt';
+  if(!await waitForMotion(token))return;
+  gb.classList.remove('stomping');
+  if(quarterTurn(plan.travelHeading)!==quarterTurn(plan.commandHeading)){
+   state.guidonPhase='final-face';
+   state.guidonAngle=plan.commandHeading;
+   render();
+   if(!await waitForMotion(token))return;
+  }
+ }
+ if(token!==generation)return;
+ resetGuidon();
+ busy=false;
+ if(after)after();
 }
 function populate(canvas,formation,live){
  for(const [id,label] of people){
@@ -275,7 +322,9 @@ function populate(canvas,formation,live){
   node.classList.remove('walking','stomping');
   const place=()=>{node.style.left=px+'%';node.style.top=py+'%';node.dataset.x=px;node.dataset.y=py;};
   const oldHeading=Number(node.dataset.heading??target);
-  const turn=nearestAngle(oldHeading,target);
+  const turn0=nearestAngle(oldHeading,target);
+  // About FACE is a clockwise 180-degree pivot, not a leftward turn.
+  const turn=live&&turn0-oldHeading===-180?oldHeading+180:turn0;
   node.dataset.heading=turn;
   node.style.setProperty('--heading',turn+'deg');
   if(moved){
@@ -319,21 +368,22 @@ function execute(){
  const halted=state.movement==='Halted',attention=state.position==='Attention';
  const fail=reason=>{addLog(raw,'ERROR: '+reason);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';$('commandInput').focus();};
  if(busy)return fail('Premature command: personnel still moving.');
- let result='',after=null,animate=true;
+ let result='',after=null,animate=true,facingPlan=null;
  if(state.salute&&c!=='order arms')return fail('Order, ARMS required.');
  if(/^flight in three elements (line|column) formation fall in$/.test(c)){
   if(!halted)return fail('Halt first.');
-  state.baseLayout=c.includes('column')?'column':'line';state.formation=state.baseLayout;state.fallenOut=false;state.ccPost=null;state.ccRear=false;state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};after=()=>cameraTo(0);result='Flight formed.';
+  resetGuidon();state.baseLayout=c.includes('column')?'column':'line';state.formation=state.baseLayout;state.fallenOut=false;state.ccPost=null;state.ccRear=false;state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};after=()=>cameraTo(0);result='Flight formed.';
  }else if(c==='fall out'||c==='flight fall out'){
   if(!halted||state.fallenOut)return fail('FALL OUT requires a formed halted flight.');
   makeHuddles();state.fallenOut=true;state.position='Fallen Out';result='Flight falls out.';
  }else if(state.fallenOut)return fail('Fall in first.');
  else if(['right face','left face','about face'].includes(c)){
   if(!halted||!attention)return fail('Facing requires halted Attention.');
-  state.flightAngle+=c==='right face'?90:c==='left face'?-90:180;
+  facingPlan=planGuidonFacing(state.baseLayout,state.flightAngle,c);
+  state.flightAngle=facingPlan.commandHeading;
   const g=facingGeometry(state.baseLayout,state.flightAngle);state.formation=g.formation;state.direction=g.direction;state.ccAngle=ccFacing();
   if(state.formation==='line')after=()=>cameraTo(180-state.ccAngle);
-  result='Facing movement completed.';
+  result='Facing movement issued.';
  }else if(c==='forward march'||c==='mark time march'){
   if(!attention||state.movement===(c==='forward march'?'Marching':'Mark Time'))return fail('Invalid marching state.');
   if(c==='forward march'&&state.movement==='Mark Time'&&Math.floor((performance.now()-marchStart)/500)%2!==0)return fail('Forward, MARCH from Mark Time requires left foot.');
@@ -361,7 +411,9 @@ function execute(){
   if(!halted||!attention||state.formation!=='column'||state.ccRear)return fail('Rear 2/3 requires halted column and unused marching post.');
   state.ccRear=true;const q=((Math.round(state.flightAngle/90)%4)+4)%4;state.ccPost=state.baseLayout==='line'?(q===1?[0,0]:[3,3]):[3,0];state.ccAngle=state.flightAngle;result='Commander changes post.';
  }else return fail('Unrecognized or unsupported command.');
- const token=++generation;busy=animate;render();if(animate)settle(token,after);else if(after)after();
+ const token=++generation;busy=animate;
+ if(facingPlan)runFacing(token,facingPlan,after);
+ else{render();if(animate)settle(token,after);else if(after)after();}
  addLog(raw,'OK: '+result);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';$('commandInput').focus();
 }
 $('rotateView').addEventListener('click',()=>{if(returningView)return;$('formationCanvas').classList.remove('stationary-return');document.querySelector('.formation-field').classList.remove('stationary-return');state.cameraRotation=-state.flightAngle;$('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');});
@@ -374,7 +426,7 @@ $("reset").addEventListener("click",()=>{
   state.direction="Front";
   state.movement="Halted";
   state.formation="line";
-  state.flightAngle=0;state.ccAngle=180;
+  state.flightAngle=0;state.ccAngle=180;resetGuidon();
   state.cameraRotation=0;
   state.worldRotation=0;
   render();
@@ -438,8 +490,8 @@ $("evaluationToggle").onclick=()=>{$("log").hidden=!$("log").hidden;};
         <article><details><summary><span class="category">Salutes</span><strong>Present, ARMS</strong></summary><div class="tac-explanation"><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p><button data-practice="Present, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Salutes</span><strong>Order, ARMS</strong></summary><div class="tac-explanation"><p>Commander lowers salute first, then the flight.</p><button data-practice="Order, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Attention and Rest</span><strong>Parade, REST</strong></summary><div class="tac-explanation"><p>When halted, flight members step left and place hands behind their backs; CC remains at Attention and GB retains the guidon.</p><button data-practice="Parade, REST">Practice</button></div></details></article>
         <article><details><summary><span class="category">Attention and Rest</span><strong>AT EASE</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to At Ease when halted.</p><button data-practice="AT EASE">Practice</button></div></details></article>
         <article><details><summary><span class="category">Attention and Rest</span><strong>REST</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to Rest when halted.</p><button data-practice="REST">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Facing Movements</span><strong>Right, FACE</strong></summary><div class="tac-explanation"><p>From halted line at Attention, the flight pivots right into column; GB repositions while the camera stays fixed.</p><button data-practice="Right, FACE">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Facing Movements</span><strong>Left, FACE</strong></summary><div class="tac-explanation"><p>From a pivoted column, the flight pivots left and GB repositions before the camera returns to line view.</p><button data-practice="Left, FACE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Facing Movements</span><strong>Right, FACE</strong></summary><div class="tac-explanation"><p>From halted line at Attention, the flight pivots right into column. GB faces right with the flight, turns right toward EL3, marches, halts, then faces left to align. In other formations GB moves only when its assigned post changes.</p><button data-practice="Right, FACE">Practice</button></div></details></article>
+        <article><details><summary><span class="category">Facing Movements</span><strong>Left, FACE</strong></summary><div class="tac-explanation"><p>GB executes left face with the flight, then faces toward the assigned post if repositioning is required. GB marches, halts and finishes aligned with the flight before the camera returns to line view.</p><button data-practice="Left, FACE">Practice</button></div></details></article>
         <article><details><summary><span class="category">Facing Movements</span><strong>About, FACE</strong></summary><div class="tac-explanation"><p>Modeled as a 180-degree turn from the current heading.</p><button data-practice="About, FACE">Practice</button></div></details></article>
         <article><details><summary><span class="category">Commander Positioning</span><strong>Rear 2/3</strong></summary><div class="tac-explanation"><p>Move CC to the marching post from a halted column.</p><button data-practice="Rear 2/3">Practice</button></div></details></article><article><details><summary><span class="category">Marching Movements</span><strong>Forward, MARCH</strong></summary><div class="tac-explanation"><p>Requires column at Attention. The first march after Right Face aligns the camera; later marches retain the view. Rotate View manually aligns it.</p><button data-practice="Forward, MARCH">Practice</button></div></details></article>
         <article><details><summary><span class="category">Halt</span><strong>Flight, HALT</strong></summary><div class="tac-explanation"><p>Stops marching with a finishing foot animation and retains the column view.</p><button data-practice="Flight, HALT">Practice</button></div></details></article>
