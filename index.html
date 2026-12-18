@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFROTC Drill Simulator · Version 3.66</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AFROTC Drill Simulator · Version 3.67</title>
 <style>
 :root{--navy:#101d33;--blue:#234a72;--gold:#e1b95b;--paper:#f3f5f8;--ink:#172334;--muted:#657386;--line:#d8dee7;--green:#23734d;--red:#a43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -75,7 +75,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
     </div>
   </nav>
 
-<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.66<strong>FLIGHT SIMULATION</strong></div></header>
+<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.67<strong>FLIGHT SIMULATION</strong></div></header>
 <main>
 <section class="panel">
   <h2>Flight formation · Top view</h2>
@@ -90,7 +90,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 18px;color:var(--muted);fon
       </div>
       <div class="controls">
         <button id="rotateView" class="secondary" title="Align camera with flight heading">Rotate View</button>
-        <input id="commandInput" type="text" placeholder="Enter a drill command…" autocomplete="off">
+        <input id="commandInput" type="text" aria-label="Drill command" placeholder="Enter a drill command…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
         <button id="execute">Execute</button>
       </div>
       <div class="feedback" id="feedback" role="status">Ready for your first command.</div>
@@ -451,11 +451,12 @@ function advanceMarchClock(dt){
   if(p&&motion.clock>=p.at)processMarchEvent(p);
  }
 }
+function focusCommandInput(){const input=$('commandInput');if(matchMedia('(max-width:899px), (max-height:550px) and (pointer:coarse)').matches)input.blur();else input.focus();}
 function execute(){
  const raw=$('commandInput').value.trim();if(!raw)return;
  const c=raw.toLowerCase().replace(/[.,]/g,'').replace(/\s+/g,' ');
  const halted=state.movement==='Halted',attention=state.position==='Attention';
- const fail=reason=>{addLog(raw,'ERROR: '+reason);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';$('commandInput').focus();};
+ const fail=reason=>{addLog(raw,'ERROR: '+reason);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';focusCommandInput();};
  if(busy)return fail('Premature command: personnel still moving.');
  let result='',after=null,animate=true,facingSteps=null;
  if(state.salute&&c!=='order arms')return fail('Order, ARMS required.');
@@ -485,12 +486,12 @@ function execute(){
   if(!attention||state.movement!=='Marching')return fail('Flank requires forward marching at Attention.');
   busy=true;const token=++generation;queueFlank(c==='right flank march'?90:-90,token);
   const foot=motion.pending.foot;addLog(raw,'OK: Queued for the next '+foot+' heel strike.');
-  $('commandInput').value='';say('Flank queued for '+foot+' foot.',true);$('commandInput').focus();return;
+  $('commandInput').value='';say('Flank queued for '+foot+' foot.',true);focusCommandInput();return;
  }else if(c==='flight halt'){
   if(halted)return fail('Flight already halted.');
   busy=true;const token=++generation;
   motion.pending={kind:'halt',token,at:nextStrike(motion.clock)+STEP_MS};
-  result='Halt issued.';addLog(raw,'OK: '+result);$('commandInput').value='';$('feedback').textContent='Command recorded.';return;
+  result='Halt issued.';addLog(raw,'OK: '+result);$('commandInput').value='';$('feedback').textContent='Command recorded.';focusCommandInput();return;
  }else if(c==='cover'){
   if(!halted||!attention||state.formation!=='column')return fail('COVER requires halted column at Attention.');
   drift={};result='Alignment corrected.';
@@ -510,7 +511,7 @@ function execute(){
  const token=++generation;busy=animate;
   if(facingSteps)runFacing(token,facingSteps,after);
   else{render();if(animate)settle(token,after);else if(after)after();}
- addLog(raw,'OK: '+result);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';$('commandInput').focus();
+ addLog(raw,'OK: '+result);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';focusCommandInput();
 }
 $('rotateView').addEventListener('click',()=>{if(returningView)return;$('formationCanvas').classList.remove('stationary-return');document.querySelector('.formation-field').classList.remove('stationary-return');state.cameraRotation=-state.flightAngle;$('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');});
 $("execute").addEventListener("click",execute);
@@ -543,7 +544,7 @@ $("evaluationToggle").onclick=()=>{$("log").hidden=!$("log").hidden;};
       <button class="secondary" data-view="guide">Guide</button>
     </div>
   </nav>
-  <header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.66<strong>DRILL GUIDE</strong></div></header><div class="guide-wrap">
+  <header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.67<strong>DRILL GUIDE</strong></div></header><div class="guide-wrap">
     <header class="guide-header">
       <p class="eyebrow">REFERENCE LIBRARY</p>
       <h1>Drill Guide</h1>
@@ -551,7 +552,7 @@ $("evaluationToggle").onclick=()=>{$("log").hidden=!$("log").hidden;};
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.66 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes the current Version 3.67 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -698,7 +699,7 @@ $("evaluationToggle").onclick=()=>{$("log").hidden=!$("log").hidden;};
     showView('simulator');
     const input=document.getElementById('commandInput');
     input.value=button.dataset.practice;
-    input.focus();
+    if(!matchMedia('(max-width:899px), (max-height:550px) and (pointer:coarse)').matches)input.focus();
   }));
   window.addEventListener('popstate',()=>showView(routeView(),false));
   window.addEventListener('hashchange',()=>showView(routeView(),false));
@@ -1171,7 +1172,7 @@ const d=document.getElementById('menuDialog'),title=document.getElementById('men
  function draw(){panel.replaceChildren();const h=document.createElement('h2');h.textContent=mode;panel.append(h);
  if(i===bank.length){const p=document.createElement('p');p.textContent=results.filter(r=>r.ok).length+'/'+bank.length+' correct';panel.append(p);results.forEach(r=>{const p=document.createElement('p');p.textContent=r.q+' — '+r.a+' | Expected: '+r.expected+' | '+r.seconds+'s';panel.append(p)});return;}
  const q=document.createElement('p');q.textContent=(i+1)+' / '+bank.length+' — '+bank[i][0];panel.append(q);
- const form=document.createElement('form'),input=document.createElement('input'),button=document.createElement('button');input.required=true;input.placeholder=mode==='Cadence Trainer'?'Left / Right / Either':'Enter answer';button.textContent='Submit';form.append(input,button);panel.append(form);started=performance.now();form.onsubmit=e=>{e.preventDefault();const a=input.value;results.push({q:bank[i][0],a,expected:bank[i][1],ok:norm(a)===norm(bank[i][1]),seconds:((performance.now()-started)/1000).toFixed(1)});i++;draw()};input.focus();}
+ const form=document.createElement('form'),input=document.createElement('input'),button=document.createElement('button');input.required=true;input.placeholder=mode==='Cadence Trainer'?'Left / Right / Either':'Enter answer';button.textContent='Submit';form.append(input,button);panel.append(form);started=performance.now();form.onsubmit=e=>{e.preventDefault();const a=input.value;results.push({q:bank[i][0],a,expected:bank[i][1],ok:norm(a)===norm(bank[i][1]),seconds:((performance.now()-started)/1000).toFixed(1)});i++;draw()};if(!matchMedia('(max-width:899px), (max-height:550px) and (pointer:coarse)').matches)input.focus();}
  for(const name of ['Flight Simulation',...Object.keys(banks)]){const b=document.createElement('button');b.className='secondary';b.textContent=name;b.onclick=()=>{main.hidden=name!=='Flight Simulation';panel.hidden=!main.hidden;if(main.hidden){mode=name;bank=banks[name].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);i=0;results=[];draw()}};nav.append(b);}
 })();
 </script><style>#spectreHUD{position:fixed;left:4px;top:6px;z-index:1000;color:#dcecf8;font:11px Arial}#spectreHUD[hidden],#spectreHUD [hidden]{display:none!important}#spectreHUD button{color:#dcecf8;background:#101e2d;border:1px solid #58748c;border-radius:3px;cursor:pointer;touch-action:manipulation}#spectreHUD .toggle{width:29px;height:29px;padding:0}#spectreHUD .body{width:148px;padding:5px;background:#101e2ded;backdrop-filter:blur(12px);border:1px solid #789bb8;clip-path:polygon(0 0,90% 0,100% 10%,100% 90%,90% 100%,0 100%)}#spectreHUD .body button{display:block;width:100%;text-align:left;padding:5px;margin:2px 0;font-size:10px;min-height:23px}@media(pointer:coarse){#spectreHUD .toggle{width:44px;height:44px}#spectreHUD .body{width:175px}#spectreHUD .body button{min-height:44px}}</style><script>
@@ -1391,7 +1392,47 @@ new MutationObserver(sync).observe(cad,{attributes:true,attributeFilter:['hidden
 }
 @media(max-width:899px){#hud361rail,#hud361compass,#hud361tools{display:none}}
 @media(prefers-reduced-motion:reduce){#hud361rail .drawer-inner,#hud361rail .arrow{transition:none}}
-</style><script id="hud361-script">(()=>{const root=document.getElementById('simulatorView'),main=root.querySelector('main'),field=main.querySelector('.formation-field'),hud=field.querySelector('#hud360'),section=field.parentElement,dock=field.querySelector('.simulation-dock');if(!hud||!dock)return;const mq=matchMedia('(min-width:900px)'),rail=document.createElement('div');rail.id='hud361rail';const map=hud.querySelector('.mapstack .glass').cloneNode(true);map.querySelector('#hudGB').id='hud361GB';rail.append(map);function drawer(name,cls,open){const d=document.createElement('div');d.className='drawer '+cls+(open?'':' closed');d.innerHTML='<div class="drawer-inner"><button type="button" class="drawer-tab" aria-expanded="'+open+'">'+name+' '+(open?'›':'‹')+'</button><div class="glass drawer-body"></div></div>';const b=d.querySelector('button'),body=d.querySelector('.drawer-body');body.inert=!open;b.onclick=()=>{const o=d.classList.toggle('closed')===false;b.setAttribute('aria-expanded',String(o));b.textContent=name+' '+(o?'›':'‹');body.inert=!o};rail.append(d);return body}const weather=drawer('WEATHER','weather',true),status=drawer('FLIGHT STATUS','flight',false);const compass=document.createElement('div');compass.id='hud361compass';section.insertBefore(compass,field);const tools=document.createElement('div');tools.id='hud361tools';tools.innerHTML='<button type="button" data-action="center">◎ Recenter</button><button type="button" data-action="full">⛶ Fullscreen</button><button type="button" data-action="hud">HUD</button><button type="button" data-action="reference">Command reference</button>';section.insertBefore(tools,field.nextSibling);main.append(rail);const aside=main.querySelector('aside');tools.onclick=e=>{const a=e.target.dataset.action;if(a==='center')cameraTo(0);if(a==='full'){if(document.fullscreenElement)document.exitFullscreen();else main.requestFullscreen?.().catch(()=>{})}if(a==='hud')main.classList.toggle('hud361-immersive');if(a==='reference'){const o=aside.style.display!=='block';aside.style.display=o?'block':'';aside.style.position=o?'fixed':'';aside.style.right=o?'50px':'';aside.style.top=o?'100px':'';aside.style.bottom=o?'30px':'';aside.style.visibility=o?'visible':'';aside.style.transform=o?'none':'';aside.inert=!o;e.target.textContent=o?'Close reference ×':'Command reference'}};aside.firstElementChild.addEventListener('click',()=>{aside.style.cssText='';tools.querySelector('[data-action=reference]').textContent='Command reference'});function layout(){if(mq.matches){section.insertBefore(dock,tools);hud.style.display='none'}else{field.append(dock);hud.style.display=''}}mq.addEventListener('change',layout);layout();const names=['N','NE','E','SE','S','SW','W','NW'];let last='';function tick(){if(!root.hidden&&!main.hidden&&mq.matches){const gb=hud.querySelector('#hudGB'),a=hud.querySelector('.arrow'),w=hud.querySelector('#hudWeather'),c=((Math.round(-state.cameraRotation)%360)+360)%360;map.querySelector('.arrow').style.transform=a.style.transform;map.querySelector('#hud361GB').textContent=gb.textContent;if(!document.getElementById('hud362-script')&&weather.innerHTML!==w.innerHTML)weather.innerHTML=w.innerHTML;const key=[c,...['position','direction','movement','formationStatus'].map(id=>document.getElementById(id).textContent)].join('|');if(key!==last){last=key;compass.replaceChildren();for(let i=-2;i<=2;i++){const n=((Math.round(c/45)+i)%8+8)%8;const el=document.createElement('span');el.textContent=i===0?'▾ '+names[n]+' '+c+'°':names[n]+' · '+n*45+'°';compass.append(el)}status.replaceChildren();for(const id of ['position','direction','movement','formationStatus']){const el=document.createElement('div');el.className='flight-line';el.textContent=document.getElementById(id).textContent;status.append(el)}}}requestAnimationFrame(tick)}tick();document.addEventListener('keydown',e=>{if(e.key==='Escape'){main.classList.remove('hud361-immersive');aside.style.cssText='';tools.querySelector('[data-action=reference]').textContent='Command reference'}})})();</script><style id="hud362">
+</style><script id="hud361-script">(()=>{const root=document.getElementById('simulatorView'),main=root.querySelector('main'),field=main.querySelector('.formation-field'),hud=field.querySelector('#hud360'),section=field.parentElement,dock=field.querySelector('.simulation-dock');if(!hud||!dock)return;const mobile=matchMedia('(max-width:899px), (max-height:550px) and (pointer:coarse)'),rail=document.createElement('div');rail.id='hud361rail';const map=hud.querySelector('.mapstack .glass').cloneNode(true);map.querySelector('#hudGB').id='hud361GB';rail.append(map);function drawer(name,cls,open){const d=document.createElement('div');d.className='drawer '+cls+(open?'':' closed');d.innerHTML='<div class="drawer-inner"><button type="button" class="drawer-tab" aria-expanded="'+open+'">'+name+' '+(open?'›':'‹')+'</button><div class="glass drawer-body"></div></div>';const b=d.querySelector('button'),body=d.querySelector('.drawer-body');body.inert=!open;b.onclick=()=>{const o=d.classList.toggle('closed')===false;b.setAttribute('aria-expanded',String(o));b.textContent=name+' '+(o?'›':'‹');body.inert=!o};rail.append(d);return body}const weather=drawer('WEATHER','weather',true),status=drawer('FLIGHT STATUS','flight',false);const compass=document.createElement('div');compass.id='hud361compass';section.insertBefore(compass,field);const tools=document.createElement('div');tools.id='hud361tools';tools.innerHTML='<button type="button" data-action="center">◎ Recenter</button><button type="button" data-action="full">⛶ Fullscreen</button><button type="button" data-action="hud">HUD</button><button type="button" data-action="reference">Command reference</button>';section.insertBefore(tools,field.nextSibling);main.append(rail);const aside=main.querySelector('aside'),reference=tools.querySelector('[data-action="reference"]'),rotate=document.getElementById('rotateView'),controls=dock.querySelector('.controls'),input=document.getElementById('commandInput'),close=aside.firstElementChild;
+const backdrop=document.createElement('div');backdrop.className='mobile-reference-backdrop';backdrop.hidden=true;main.append(backdrop);
+aside.id='simCommandReference';aside.setAttribute('aria-label','Command reference');reference.setAttribute('aria-controls',aside.id);reference.setAttribute('aria-expanded','false');
+const quick=document.createElement('select');quick.id='mobileQuickCommand';quick.setAttribute('aria-label','Choose a drill command');quick.innerHTML='<option value="">Choose a command…</option>';
+for(const code of aside.querySelectorAll('.command code')){const option=document.createElement('option');option.value=code.textContent;option.textContent=code.textContent;quick.append(option);}
+dock.insertBefore(quick,controls);
+quick.addEventListener('change',()=>{if(quick.value){input.value=quick.value;input.blur();}});
+input.addEventListener('input',()=>{quick.value='';});
+document.getElementById('execute').addEventListener('click',()=>{if(!input.value)quick.value='';});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!input.value)quick.value='';});
+let referenceOpen=false;
+function setReference(open,restore=false){
+ referenceOpen=open;main.classList.toggle('hud-reference-open',open);aside.inert=!open;aside.setAttribute('aria-hidden',String(!open));reference.setAttribute('aria-expanded',String(open));reference.textContent=open?'Close reference ×':'Command reference';backdrop.hidden=!open||!mobile.matches;
+ if(open&&mobile.matches){const heading=aside.querySelectorAll('.mobile-ref-toggle')[1];if(heading?.getAttribute('aria-expanded')==='false')heading.click();}
+ if(open)close.focus({preventScroll:true});else if(restore)reference.focus({preventScroll:true});
+}
+function fullState(){const full=!!document.fullscreenElement||main.classList.contains('mobile-fullscreen');const b=tools.querySelector('[data-action="full"]');b.textContent=full?'Exit fullscreen':'⛶ Fullscreen';b.setAttribute('aria-pressed',String(full));}
+function toggleFull(){
+ if(document.fullscreenElement){document.exitFullscreen?.();return;}
+ if(main.classList.contains('mobile-fullscreen')){main.classList.remove('mobile-fullscreen');fullState();return;}
+ if(main.requestFullscreen){try{Promise.resolve(main.requestFullscreen()).catch(()=>{main.classList.add('mobile-fullscreen');fullState();});}catch{main.classList.add('mobile-fullscreen');fullState();}}
+ else{main.classList.add('mobile-fullscreen');fullState();}
+}
+document.addEventListener('fullscreenchange',fullState);
+tools.onclick=e=>{const button=e.target.closest('button[data-action]');if(!button)return;const a=button.dataset.action;
+ if(a==='center')cameraTo(0);
+ if(a==='full')toggleFull();
+ if(a==='hud'){const on=main.classList.toggle('hud361-immersive');button.setAttribute('aria-pressed',String(on));button.textContent=on?'Show HUD':'HUD';}
+ if(a==='reference')setReference(!referenceOpen,true);
+};
+close.onclick=()=>setReference(false,true);backdrop.onclick=()=>setReference(false,true);
+function layout(){
+ section.insertBefore(dock,tools);hud.style.display='none';hud.inert=true;hud.setAttribute('aria-hidden','true');
+ if(mobile.matches){tools.prepend(rotate);section.insertBefore(rail,tools.nextSibling);}
+ else{controls.prepend(rotate);main.append(rail);main.classList.remove('mobile-fullscreen');}
+ quick.hidden=!mobile.matches;main.classList.toggle('mobile-layout',mobile.matches);
+ setReference(false);fullState();
+}
+mobile.addEventListener('change',layout);layout();
+for(const el of [root,main])new MutationObserver(()=>{if(root.hidden||main.hidden){setReference(false);main.classList.remove('mobile-fullscreen');fullState();}}).observe(el,{attributes:true,attributeFilter:['hidden']});
+const names=['N','NE','E','SE','S','SW','W','NW'];let last='';function tick(){if(!root.hidden&&!main.hidden){const gb=hud.querySelector('#hudGB'),a=hud.querySelector('.arrow'),w=hud.querySelector('#hudWeather'),c=((Math.round(-state.cameraRotation)%360)+360)%360;map.querySelector('.arrow').style.transform=a.style.transform;map.querySelector('#hud361GB').textContent=gb.textContent;if(!document.getElementById('hud362-script')&&weather.innerHTML!==w.innerHTML)weather.innerHTML=w.innerHTML;const key=[c,...['position','direction','movement','formationStatus'].map(id=>document.getElementById(id).textContent)].join('|');if(key!==last){last=key;compass.replaceChildren();for(let i=-2;i<=2;i++){const n=((Math.round(c/45)+i)%8+8)%8;const el=document.createElement('span');el.textContent=i===0?'▾ '+names[n]+' '+c+'°':names[n]+' · '+n*45+'°';compass.append(el)}}}requestAnimationFrame(tick)}tick();document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(referenceOpen){setReference(false,true);return;}main.classList.remove('hud361-immersive','mobile-fullscreen');const b=tools.querySelector('[data-action="hud"]');b.textContent='HUD';b.setAttribute('aria-pressed','false');fullState()}})})();</script><style id="hud362">
 @media(min-width:900px){
 #simulatorView>main{width:calc(100% - 56px);margin-left:56px;margin-right:0;grid-template-columns:minmax(0,1fr) 264px}
 #hud361rail{overflow:visible;gap:10px}
@@ -1423,8 +1464,8 @@ const icons={weather:svg('<circle cx="8" cy="7" r="4"/><path d="M8 1v2M2 7H0M3 2
 for(const type of ['weather','flight']){const b=rail.querySelector('.'+type+' .drawer-tab');const apply=()=>{if(b.innerHTML!==icons[type])b.innerHTML=icons[type];b.setAttribute('aria-label',(b.getAttribute('aria-expanded')==='true'?'Hide ':'Show ')+(type==='flight'?'Flight Status':'Weather'));b.title=b.getAttribute('aria-label')};b.addEventListener('click',apply);apply()}
 const map=rail.querySelector(':scope > .glass');map.querySelector('svg').outerHTML='<svg viewBox="0 0 180 160" aria-label="Guidon bearer minimap"><defs><pattern id="hud362grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#40576b" stroke-width=".7"/></pattern><clipPath id="hud362clip"><rect x="1" y="1" width="178" height="158"/></clipPath></defs><rect width="180" height="160" fill="#101e2b"/><g clip-path="url(#hud362clip)"><rect width="180" height="160" fill="url(#hud362grid)"/><rect id="hud362bounds" x="20" y="15" width="140" height="130" fill="none" stroke="#68869a" opacity=".5"/></g><g fill="#a3b6c8" font-size="9" text-anchor="middle"><text x="90" y="12">N</text><text x="170" y="83">E</text><text x="90" y="155">S</text><text x="10" y="83">W</text></g><rect x="62" y="52" width="56" height="56" fill="none" stroke="#659abf"/><rect x="70" y="60" width="40" height="40" fill="none" stroke="#9dd9ff"/><path d="M62 63V52H73M107 52H118V63M118 97V108H107M73 108H62V97" fill="none" stroke="#b4ddf9" stroke-width="2"/><path class="arrow" style="transform-origin:90px 80px" d="M90 66L99 91L90 85L81 91Z" fill="#9dd9ff"/></svg>';
 const weather=rail.querySelector('.weather .drawer-body'),flight=rail.querySelector('.flight .drawer-body'),source=document.getElementById('hudWeather');let lastW='',lastF='';
-function tick(){const gb=document.querySelector('#formationCanvas [data-person-id="guidon"]');if(gb){const x=parseFloat(getComputedStyle(gb).left)/Math.max(1,gb.parentElement.clientWidth)*100,y=parseFloat(getComputedStyle(gb).top)/Math.max(1,gb.parentElement.clientHeight)*100;const dx=(50-x-motion.origin.x*25)*1.4,dy=(50-y-motion.origin.y*25)*1.3;map.querySelector('#hud362grid').setAttribute('patternTransform','translate('+(dx%16)+' '+(dy%16)+')');map.querySelector('#hud362bounds').setAttribute('transform','translate('+dx+' '+dy+')')}
-const raw=source.textContent;const m=raw.match(/(-?\d+)°F · Feels (-?\d+)°Wind ([A-Z]+) (\d+) mph/);if(m&&(!weather.querySelector('.hud362-weather')||lastW!==raw)){lastW=raw;weather.innerHTML='<div class="hud362-title">COLLEGE PARK, MD</div><div class="hud362-weather"><div class="hud362-temp">'+m[1]+'°F</div><div><small>FEELS LIKE</small><strong>'+m[2]+'°F</strong><small>WIND</small><strong>'+m[3]+' · '+m[4]+' mph</strong></div></div>'}
+function tick(){const gb=document.querySelector('#formationCanvas [data-person-id="guidon"]');if(gb&&gb.parentElement.clientWidth&&gb.parentElement.clientHeight){const x=parseFloat(getComputedStyle(gb).left)/Math.max(1,gb.parentElement.clientWidth)*100,y=parseFloat(getComputedStyle(gb).top)/Math.max(1,gb.parentElement.clientHeight)*100;const dx=(50-x-motion.origin.x*25)*1.4,dy=(50-y-motion.origin.y*25)*1.3;map.querySelector('#hud362grid').setAttribute('patternTransform','translate('+(dx%16)+' '+(dy%16)+')');map.querySelector('#hud362bounds').setAttribute('transform','translate('+dx+' '+dy+')')}
+const raw=source.textContent;const m=raw.match(/(-?\d+)°F · Feels (-?\d+)°Wind ([A-Z]+) (\d+) mph/);if(!m&&raw!==lastW){lastW=raw;weather.textContent=raw;}if(m&&(!weather.querySelector('.hud362-weather')||lastW!==raw)){lastW=raw;weather.innerHTML='<div class="hud362-title">COLLEGE PARK, MD</div><div class="hud362-weather"><div class="hud362-temp">'+m[1]+'°F</div><div><small>FEELS LIKE</small><strong>'+m[2]+'°F</strong><small>WIND</small><strong>'+m[3]+' · '+m[4]+' mph</strong></div></div>'}
 const ids=['position','movement','direction','formationStatus'],vals=ids.map(id=>document.getElementById(id).textContent.split(': ').slice(1).join(': ')),key=vals.join('|');if(key!==lastF||!flight.querySelector('.hud362-title')){lastF=key;flight.replaceChildren();const title=document.createElement('div');title.className='hud362-title';title.textContent='FLIGHT STATUS';flight.append(title);['POSITION','MOVEMENT','FACING','FORMATION'].forEach((label,i)=>{const row=document.createElement('div');row.className='flight-line';row.innerHTML=icons[i===1&&vals[i]!=='Halted'?'march':['position','movement','facing','formation'][i]];const l=document.createElement('span');l.className='hud362-label';l.textContent=label;const v=document.createElement('span');v.textContent=vals[i];row.append(l,v);flight.append(row)})}requestAnimationFrame(tick)}tick();
 })();</script><style id="hud363">
 @media(min-width:900px){
@@ -1449,4 +1490,136 @@ const ids=['position','movement','direction','formationStatus'],vals=ids.map(id=
 #formationCanvas.march-clock-active .walking .step-foot.right,#formationCanvas.march-clock-active .walking .swing-arm.left{animation-delay:calc(-500ms - var(--stride-clock,0ms))!important}
 #formationCanvas.flank-pivot .walking .swing-arm{animation:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){#formationCanvas.march-clock-active .walking .step-foot,#formationCanvas.march-clock-active .walking .swing-arm{animation:none!important}}
-</style><script id="march366-readout">(()=>{const el=document.createElement('div');el.id='marchCadence';document.getElementById('feedback').before(el)})();</script></body></html>
+</style><script id="march366-readout">(()=>{const el=document.createElement('div');el.id='marchCadence';document.getElementById('feedback').before(el)})();</script>
+<style id="responsive367">
+/* A single live HUD works across breakpoints; desktop proportions remain unchanged. */
+#simulatorView>main.hud-reference-open>aside.panel{display:block;position:fixed;right:50px;top:100px;bottom:30px;visibility:visible;transform:none;overflow:auto;overscroll-behavior:contain;z-index:20}
+#simulatorView .mobile-reference-backdrop,#mobileQuickCommand{display:none}
+#simulatorView>main.mobile-fullscreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:12px;overflow:auto;z-index:1100;background:#080e17}
+body:has(#simulatorView>main.mobile-fullscreen){overflow:hidden}
+@media(max-width:899px), (max-height:550px) and (pointer:coarse){
+ #simulatorView{min-width:0;overflow-x:clip}
+ #simulatorView>.tactical359{min-height:64px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(56px,calc(env(safe-area-inset-left) + 48px));gap:6px}
+ #simulatorView>.tactical359:after{left:max(56px,calc(env(safe-area-inset-left) + 48px));width:80px}
+ #simulatorView>.tactical359>div:first-child{flex:1;min-width:0}
+ #simulatorView>.tactical359 h1{font-size:clamp(17px,4vw,25px);overflow-wrap:normal}
+ #simulatorView>.tactical359 .sub{font-size:8px;letter-spacing:.65px}
+ #simulatorView>.tactical359 .meta{font-size:9px;letter-spacing:0;flex:none;padding:6px 7px 6px 12px}
+ body:has(#simulatorView:not([hidden])) #phantomHUD .ph-handle{width:44px;height:48px;min-height:44px;top:max(8px,env(safe-area-inset-top))}
+ body:has(#simulatorView:not([hidden])) #phantomHUD .ph-content{inset-block:6%;padding-bottom:env(safe-area-inset-bottom)}
+ #simulatorView>main.mobile-layout{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:none;margin:0;padding:8px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:transparent;border:0;gap:10px;overflow:visible}
+ #simulatorView>main.mobile-layout>section.panel{min-width:0;width:100%;padding:0;border:0;background:transparent;clip-path:none;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+ #simulatorView>main.mobile-layout>section.panel>h2{display:none}
+ #simulatorView>main.mobile-layout .formation-field{position:relative;width:100%;height:clamp(280px,48svh,520px);min-height:0;padding:10px;gap:0;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:0}
+ #simulatorView>main.mobile-layout #formationCanvas{width:min(79%,calc(48svh - 42px),440px);min-width:0;max-width:100%;height:auto;min-height:0;aspect-ratio:1;flex:0 0 auto;margin:auto;padding:0}
+ #simulatorView>main.mobile-layout #formationCanvas .sprite-person small{font-size:clamp(8px,2.5vw,11px);white-space:nowrap}
+ #simulatorView>main.mobile-layout #hud360{display:none!important}
+ #simulatorView>main.mobile-layout #hud361compass{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,18px);height:30px;min-height:30px;overflow:hidden;color:#b4ddf9;font:10px/1.3 'IBM Plex Mono',monospace;white-space:nowrap;background:#101e2d;border:1px solid #40576b}
+ #simulatorView>main.mobile-layout #hud361compass span{flex:0 0 auto}
+ #simulatorView>main.mobile-layout #hud361compass span:nth-child(3){color:#eef8ff;font-weight:600}
+ #simulatorView>main.mobile-layout .simulation-dock{width:100%;max-width:none;margin:0;padding:8px;border-radius:0;background:#101e2d;backdrop-filter:none;min-width:0}
+ #simulatorView>main.mobile-layout .simulation-dock .statusline{display:none}
+ #simulatorView>main.mobile-layout #mobileQuickCommand:not([hidden]){display:block;width:100%;min-width:0;min-height:44px;margin:0 0 6px;padding:8px 10px;color:#dce8f2;background:#0a1520;border:1px solid #526e84;border-radius:0;font:16px Lexend,Arial,sans-serif}
+ #simulatorView>main.mobile-layout .simulation-dock .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:0}
+ #simulatorView>main.mobile-layout #commandInput{width:100%;min-width:0;min-height:44px;font-size:16px;padding:9px;border-radius:0;background:#080e17;color:#eaf4fc}
+ #simulatorView>main.mobile-layout #commandInput::placeholder{color:#91a9be}
+ #simulatorView>main.mobile-layout #execute{min-width:76px;min-height:44px;padding:8px 10px;font-size:13px;color:#f0f9ff;background:#355570}
+ #simulatorView>main.mobile-layout .feedback{min-height:34px;margin-top:6px;padding:7px 8px;font-size:12px;overflow-wrap:anywhere}
+ #simulatorView>main.mobile-layout #marchCadence{font-size:10px;letter-spacing:.5px;padding-block:3px}
+ #simulatorView>main.mobile-layout #hud361tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;width:100%}
+ #simulatorView>main.mobile-layout #hud361tools button{grid-column:auto;min-width:0;min-height:44px;padding:8px 5px;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.25;touch-action:manipulation}
+ #simulatorView>main.mobile-layout #hud361tools [data-action="reference"]{grid-column:span 2}
+ #simulatorView>main.mobile-layout #hud361rail{display:grid;grid-template-columns:minmax(105px,38%) minmax(0,1fr);grid-template-areas:"map weather" "map flight";align-items:start;gap:6px;min-width:0;width:100%;overflow:visible}
+ #simulatorView>main.mobile-layout #hud361rail>.glass{grid-area:map;align-self:start;min-width:0;margin:0;padding:7px 6px;background:linear-gradient(145deg,#162b3de8,#080f19f5);border:1px solid #526e84;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+ #simulatorView>main.mobile-layout #hud361rail>.glass svg{display:block;width:100%;height:auto;max-height:150px}
+ #simulatorView>main.mobile-layout #hud361GB{font:10px 'IBM Plex Mono',monospace;color:#b4ddf9;white-space:nowrap;padding-top:4px}
+ #simulatorView>main.mobile-layout #hud361rail .drawer{position:relative;min-width:0;min-height:44px;overflow:hidden}
+ #simulatorView>main.mobile-layout #hud361rail .weather{grid-area:weather}
+ #simulatorView>main.mobile-layout #hud361rail .flight{grid-area:flight}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-inner{position:static;display:flex;flex-direction:row-reverse;align-items:stretch;transform:none;min-height:44px;transition:none}
+ #simulatorView>main.mobile-layout #hud361rail .drawer.closed .drawer-inner{transform:none;justify-content:flex-start}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-tab{flex:0 0 44px;width:44px;height:auto;min-height:44px;align-self:stretch;padding:7px;writing-mode:horizontal-tb;transform:none;border:1px solid #526e84;border-right:0;background:linear-gradient(270deg,#101e2d,#344e64);clip-path:polygon(100% 0,22% 0,0 12px,0 calc(100% - 12px),22% 100%,100% 100%);touch-action:manipulation}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-tab svg{display:block;width:25px;height:25px;margin:auto}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-body{min-width:0;flex:1;display:block;height:auto;overflow:visible;padding:8px 6px;border:1px solid #526e84;border-right:0;background:linear-gradient(145deg,#162b3de8,#080f19f5);color:#dce8f2;font-size:11px}
+ #simulatorView>main.mobile-layout #hud361rail .drawer.closed .drawer-body{display:none}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-title{font:500 10px/1.25 'Exo 2',Arial,sans-serif;letter-spacing:.5px;color:#b4ddf9;border-bottom:1px solid #526e84;padding-bottom:5px;margin-bottom:5px}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-temp{font:500 clamp(19px,5vw,31px)/1.15 'Exo 2',Arial,sans-serif;color:#e0edf5}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather small{display:block;color:#91a9be;font:9px/1.3 'IBM Plex Mono',monospace}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather strong{display:block;font-size:11px;line-height:1.3;margin:2px 0 5px;overflow-wrap:anywhere}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:2px 5px;padding:4px 0;border-bottom:1px solid #40576b80}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line:last-child{border:0}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line svg{width:16px;height:16px}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-label{font-size:9px;letter-spacing:.4px;color:#91a9be}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line span:last-child{grid-column:2;color:#e0edf5;text-align:left;overflow-wrap:anywhere}
+ #simulatorView>main.mobile-layout .formation-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin:0;padding:8px;background:#101e2d;border:1px solid #40576b;color:#a3b6c8}
+ #simulatorView>main.mobile-layout .legend-title{grid-column:1/-1;color:#b4ddf9;font-size:10px;letter-spacing:1px}
+ #simulatorView>main.mobile-layout .legend-item{min-width:0;white-space:normal;font-size:10px;color:#dce8f2;line-height:1.4}
+ #simulatorView>main.mobile-layout .legend-swatch{flex:none;width:24px;height:21px}
+ #simulatorView>main.mobile-layout>section.panel>.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+ #simulatorView>main.mobile-layout>section.panel>.controls button{min-height:44px;font-size:12px;padding:8px;touch-action:manipulation}
+ #simulatorView>main.mobile-layout.hud-reference-open>aside.panel{position:fixed;inset:max(6px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) auto;width:min(370px,calc(100% - 12px));max-width:none;max-height:none;margin:0;padding:12px;z-index:1102;overflow-y:auto;overscroll-behavior:contain;clip-path:none;border:1px solid #526e84;border-radius:0;background:#101e2df8;box-shadow:0 0 35px #000a}
+ #simulatorView>main.mobile-layout.hud-reference-open>.mobile-reference-backdrop:not([hidden]){display:block;position:fixed;inset:0;background:#02070bc0;z-index:1101;touch-action:none}
+ body:has(#simulatorView>main.mobile-layout.hud-reference-open){overflow:hidden}
+ #simulatorView>main.mobile-layout>aside.panel>button:first-child{float:none!important;display:block;width:100%;min-height:44px;top:0;background:#24394d;z-index:4;padding:8px;text-align:right}
+ #simulatorView>main.mobile-layout>aside.panel .command{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,.7fr);align-items:start;gap:5px;padding:8px}
+ #simulatorView>main.mobile-layout>aside.panel .command:after{display:none}
+ #simulatorView>main.mobile-layout>aside.panel .command code,#simulatorView>main.mobile-layout>aside.panel .command span{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ #simulatorView>main.mobile-layout>aside.panel .log{max-height:240px}
+ #simulatorView>main.mobile-layout.hud361-immersive #hud361rail,#simulatorView>main.mobile-layout.hud361-immersive #hud361compass,#simulatorView>main.mobile-layout.hud361-immersive .formation-legend{display:none}
+ #simulatorView>main.mobile-layout.hud361-immersive .formation-field{height:clamp(310px,64svh,640px)}
+ #simulatorView>main.mobile-layout.hud361-immersive #formationCanvas{width:min(79%,calc(64svh - 42px),520px)}
+ #simulatorView>main.mobile-layout:fullscreen,#simulatorView>main.mobile-layout.mobile-fullscreen{height:100dvh;width:100%;margin:0;overflow:auto;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#080e17;align-content:start}
+ #simulatorView>main.mobile-layout:fullscreen .formation-field,#simulatorView>main.mobile-layout.mobile-fullscreen .formation-field{height:clamp(280px,52svh,540px)}
+ #simulatorView>footer{margin:0;padding:10px 12px max(16px,env(safe-area-inset-bottom));font-size:10px;line-height:1.5}
+ /* The other training modules share this page and need the same touch-safe widths. */
+ #simulatorView .training356,#simulatorView #cad358{width:calc(100% - 16px);max-width:760px;min-width:0;margin:8px auto 16px;padding:10px;overflow-wrap:anywhere}
+ #simulatorView .training356 h2{font-size:21px}
+ #simulatorView .training356 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #simulatorView .training356 input{width:100%;min-height:44px;font-size:16px;margin:0}
+ #simulatorView .training356 form button{min-height:44px;margin:0;padding:8px}
+ #simulatorView #cad358 .workspace{min-height:0;padding:12px;gap:12px}
+ #simulatorView #cad358 .head{height:auto;min-height:52px;font-size:clamp(19px,4vw,28px);padding-right:90px}
+ #simulatorView #cad358 .micro{font-size:10px;overflow-wrap:anywhere}
+ #simulatorView #cad358 .stats{gap:0;margin:0}
+ #simulatorView #cad358 .stats>div{flex:1;min-width:0;padding:0 8px}
+ #simulatorView #cad358 .num{font-size:36px}
+ #simulatorView #cad358 .stages{gap:4px;flex-wrap:wrap;margin:0}
+ #simulatorView #cad358 .stage{font-size:10px;padding:8px 5px;min-width:0}
+ #simulatorView #cad358 .command{font-size:clamp(24px,5vw,34px);min-height:45px;overflow-wrap:anywhere;text-align:center}
+ #simulatorView #cad358 .feet{height:clamp(130px,25svh,210px);gap:clamp(5px,2vw,20px)}
+ #simulatorView #cad358 .foot{width:clamp(62px,19vw,110px);height:100%;touch-action:manipulation}
+ #simulatorView #cad358 .foot svg{max-width:100%;height:84%}
+ #simulatorView #cad358 .either{width:56px;height:56px;flex:none}
+ #simulatorView #cad358 .zone{top:18px;right:64px}
+ #simulatorView #cad358 .zone.open{right:10px;width:min(280px,calc(100% - 20px))}
+ #simulatorView #cad358 .trophy{top:18px;right:14px}
+ #simulatorView #cad358 .score{top:68px;right:10px;max-width:calc(100% - 20px)}
+ #simulatorView #cad358 .footer{flex-wrap:wrap;gap:8px;margin:0}
+}
+@media(max-width:420px){
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather{grid-template-columns:minmax(0,1fr)}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:2px 5px;align-items:center}
+ #simulatorView>main.mobile-layout #hud361rail .hud362-weather strong{margin:0}
+ #simulatorView>main.mobile-layout #hud361compass{gap:7px;font-size:9px}
+}
+@media(max-width:350px){
+ #simulatorView>main.mobile-layout #hud361tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #simulatorView>main.mobile-layout #hud361tools [data-action="reference"]{grid-column:auto}
+ #simulatorView>main.mobile-layout #hud361compass span:first-child,#simulatorView>main.mobile-layout #hud361compass span:last-child{display:none}
+ #simulatorView>main.mobile-layout .formation-legend{grid-template-columns:minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ #simulatorView>main.mobile-layout>section.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,35%);align-items:start;gap:8px}
+ #simulatorView>main.mobile-layout #hud361compass{grid-column:1/-1;grid-row:1}
+ #simulatorView>main.mobile-layout .formation-field{grid-column:1;grid-row:2;height:clamp(250px,64svh,400px)}
+ #simulatorView>main.mobile-layout #formationCanvas{width:min(76%,calc(64svh - 38px),390px)}
+ #simulatorView>main.mobile-layout .simulation-dock{grid-column:1;grid-row:3}
+ #simulatorView>main.mobile-layout #hud361tools{grid-column:1;grid-row:4}
+ #simulatorView>main.mobile-layout #hud361rail{grid-column:2;grid-row:2/span 3;grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "weather" "flight"}
+ #simulatorView>main.mobile-layout #hud361rail>.glass svg{max-height:115px}
+ #simulatorView>main.mobile-layout .formation-legend,#simulatorView>main.mobile-layout>section.panel>.controls{grid-column:1/-1}
+ #simulatorView>main.mobile-layout.hud361-immersive>section.panel{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){#simulatorView>main.mobile-layout *{scroll-behavior:auto!important}#simulatorView>main.mobile-layout #hud361rail .drawer-inner{transition:none}}
+</style></body></html>
