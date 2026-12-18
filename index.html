@@ -1276,4 +1276,19 @@ const weather=rail.querySelector('.weather .drawer-body'),flight=rail.querySelec
 function tick(){const gb=document.querySelector('#formationCanvas [data-person-id="guidon"]');if(gb){const x=parseFloat(getComputedStyle(gb).left)/Math.max(1,gb.parentElement.clientWidth)*100,y=parseFloat(getComputedStyle(gb).top)/Math.max(1,gb.parentElement.clientHeight)*100;const dx=(50-x)*1.4,dy=(50-y)*1.3;map.querySelector('#hud362grid').setAttribute('patternTransform','translate('+dx+' '+dy+')');map.querySelector('#hud362bounds').setAttribute('transform','translate('+dx+' '+dy+')')}
 const raw=source.textContent;const m=raw.match(/(-?\d+)°F · Feels (-?\d+)°Wind ([A-Z]+) (\d+) mph/);if(m&&(!weather.querySelector('.hud362-weather')||lastW!==raw)){lastW=raw;weather.innerHTML='<div class="hud362-title">COLLEGE PARK, MD</div><div class="hud362-weather"><div class="hud362-temp">'+m[1]+'°F</div><div><small>FEELS LIKE</small><strong>'+m[2]+'°F</strong><small>WIND</small><strong>'+m[3]+' · '+m[4]+' mph</strong></div></div>'}
 const ids=['position','movement','direction','formationStatus'],vals=ids.map(id=>document.getElementById(id).textContent.split(': ').slice(1).join(': ')),key=vals.join('|');if(key!==lastF||!flight.querySelector('.hud362-title')){lastF=key;flight.replaceChildren();const title=document.createElement('div');title.className='hud362-title';title.textContent='FLIGHT STATUS';flight.append(title);['POSITION','MOVEMENT','FACING','FORMATION'].forEach((label,i)=>{const row=document.createElement('div');row.className='flight-line';row.innerHTML=icons[i===1&&vals[i]!=='Halted'?'march':['position','movement','facing','formation'][i]];const l=document.createElement('span');l.className='hud362-label';l.textContent=label;const v=document.createElement('span');v.textContent=vals[i];row.append(l,v);flight.append(row)})}requestAnimationFrame(tick)}tick();
-})();</script></body></html>
+})();</script><style id="hud363">
+@media(min-width:900px){
+#simulatorView>main{grid-template-columns:minmax(0,1fr) 292px}
+#hud361rail{gap:14px}
+#hud361rail>.glass{margin-left:58px;margin-right:0;padding:12px 12px 10px;background:linear-gradient(145deg,#162b3de8,#080f19f5);border:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 0 0 1px #526e84}
+#hud361rail .drawer{min-height:118px}
+#hud361rail .drawer.flight{min-height:186px}
+#hud361rail .drawer.closed .drawer-inner{transform:translateX(calc(100% - 58px))}
+#simulatorView #hud361rail .drawer-tab{flex:0 0 58px;width:58px;height:76px;min-height:76px;padding:12px;border:0;border-radius:0;background:linear-gradient(270deg,#101e2d,#344e64);clip-path:polygon(100% 0,45% 0,0 15%,0 85%,45% 100%,100% 100%);color:#b4ddf9;backdrop-filter:blur(14px)}
+#hud361rail .drawer-tab svg{width:30px;height:30px;margin:auto}
+#hud361rail .drawer-body{border:0;padding:14px 12px;background:linear-gradient(145deg,#162b3de8,#080f19f5);clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px),0 14px);box-shadow:inset 0 0 0 1px #526e84;font-family:Lexend,Arial,sans-serif}
+#hud361rail .hud362-title{font-family:'Exo 2',Arial,sans-serif;letter-spacing:1.4px;border-bottom:1px solid #526e84;padding-bottom:5px}
+#hud361rail .flight-line{border-color:#40576b80}
+#hud361rail .hud362-temp{font-family:'Exo 2',Arial,sans-serif}
+}
+</style></body></html>
