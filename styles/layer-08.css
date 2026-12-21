@@ -1,0 +1,16 @@
+
+#homeView:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:clamp(24px,5vw,76px);background:#101f32;color:white}
+#homeView[hidden]{display:none!important}
+#menuScene,#homeView .menu-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#menuScene{object-fit:cover}#homeView .menu-shade{background:linear-gradient(90deg,#071321 0%,#071321ed 23%,#07132170 49%,transparent 85%),linear-gradient(0deg,#071321df,transparent 25%)}
+#homeView .menu-content{position:relative;margin:auto 0;max-width:100%;padding-bottom:32px}
+#homeView .menu-brand{font-size:12px;letter-spacing:3px;color:#b6cde3}
+#homeView h1{font-size:clamp(38px,6vw,84px);line-height:.94;letter-spacing:-1.5px;margin:22px 0 8px;font-weight:900}
+#homeView .menu-subtitle{font-size:clamp(14px,2vw,24px);letter-spacing:4px;color:#a5c9ed;margin:0}
+#homeView .menu-nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:28px}
+#homeView .menu-nav button{background:none;border:0;border-left:3px solid transparent;border-radius:0;color:#c2d4e6;padding:12px 16px;text-align:left;width:min(270px,100%);font-size:17px;font-weight:600;box-shadow:none;transition:transform .2s,background .2s}
+#homeView .menu-nav button:first-child,#homeView .menu-nav button:hover,#homeView .menu-nav button:focus-visible{border-left-color:#a2d0ff;color:white;background:linear-gradient(90deg,#477fb966,transparent)}
+#homeView .menu-nav button:hover{transform:translateX(4px)}
+#homeView .menu-footer{display:flex;justify-content:space-between;align-items:end;gap:16px;font-size:11px;color:#a5bed5;margin-top:24px}#homeView .menu-footer strong{display:block;color:#e0eaf5;font-size:13px}#homeView .menu-footer>div:last-child{text-align:right;letter-spacing:1px}
+#menuDialog{color:#e0eaf5;background:#172d46;border:1px solid #6889aa;border-radius:12px;padding:24px;width:min(440px,90vw)}#menuDialog::backdrop{background:#071321bb}#menuDialog button{background:#365c82;color:white;margin-top:16px}#menuDialog a{color:#a5c9ed}
+@media(max-width:650px){#homeView:not([hidden]){justify-content:flex-start;padding:24px 20px}#menuScene{object-position:70% center}#homeView .menu-shade{background:linear-gradient(90deg,#071321ed,#07132155),linear-gradient(0deg,#071321dd,transparent)}#homeView .menu-footer{margin-top:auto}#homeView .menu-content{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){#homeView .menu-nav button{transition:none}}

@@ -1,0 +1,68 @@
+
+/* Shoulder-anchored limbs, local to each rotating sprite. */
+#formationCanvas .sprite-art::after{background-image:var(--torso);}
+#formationCanvas .swing-arm{display:block;top:42%;height:10%;width:22%;border-radius:40%;z-index:2;transition:transform .32s ease;}
+#formationCanvas .swing-arm.left{left:10%;transform-origin:95% 50%;}
+#formationCanvas .swing-arm.right{right:10%;transform-origin:5% 50%;}
+#formationCanvas .walking .swing-arm.left{animation:attachedLeft .72s infinite ease-in-out;}
+#formationCanvas .walking .swing-arm.right{animation:attachedRight .72s infinite ease-in-out;}
+@keyframes attachedLeft{0%,100%{transform:rotate(48deg)}50%{transform:rotate(-48deg)}}
+@keyframes attachedRight{0%,100%{transform:rotate(48deg)}50%{transform:rotate(-48deg)}}
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(-105deg);z-index:4;}
+#formationCanvas .sprite-person:not(.cc) .swing-arm.right{transition-delay:.38s;}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-125deg);z-index:2;}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(125deg);z-index:2;}
+
+
+
+#formationCanvas .guidon .swing-arm.right{display:none;}
+@media(prefers-reduced-motion:reduce){#formationCanvas .swing-arm{animation:none!important;transition:none!important;}}
+
+
+#formationCanvas .sprite-person{transition-delay:var(--position-delay,0ms),var(--position-delay,0ms)}
+#formationCanvas.stationary-return,.field.formation-field.stationary-return:before,#formationCanvas.stationary-return .sprite-person small{transition-delay:350ms}
+
+
+/* Compact shoulder-attached arms, foreshortened in the top-down view. */
+#formationCanvas .swing-arm{top:46%;width:10%;height:23%;border-radius:45%;transform-origin:50% 12%;z-index:2;}
+#formationCanvas .swing-arm.left{left:25%;transform-origin:50% 12%;}
+#formationCanvas .swing-arm.right{right:25%;transform-origin:50% 12%;}
+#formationCanvas .cc .swing-arm{background:#222b36;}
+#formationCanvas .walking .swing-arm.left{animation:strideArm .72s infinite ease-in-out;animation-delay:-.36s;}
+#formationCanvas .walking .swing-arm.right{animation:strideArm .72s infinite ease-in-out;animation-delay:0s;}
+@keyframes strideArm{0%,100%{transform:scaleY(-1.15)}25%,75%{transform:scaleY(.35)}50%{transform:scaleY(1.15)}}
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(145deg);}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-35deg);}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(35deg);}
+#formationCanvas .guidon .swing-arm.right{display:none;}
+#rotateView{flex:none;white-space:nowrap;font-size:11px;}
+
+
+#rotateView{background:#234a72;color:white;border:1px solid #16395e;font-weight:700}
+#formationCanvas .swing-arm{top:49%;width:10%;height:23%;border-radius:45%;transform-origin:50% 0%;transform:scaleY(.22);transition:transform .32s ease;z-index:2;}
+#formationCanvas .swing-arm.left{left:25%;transform-origin:50% 0%}#formationCanvas .swing-arm.right{right:25%;transform-origin:50% 0%}
+#formationCanvas .walking .swing-arm.left{animation:arm24 .72s infinite ease-in-out;animation-delay:-.36s}
+#formationCanvas .walking .swing-arm.right{animation:arm24 .72s infinite ease-in-out;animation-delay:0s}
+@keyframes arm24{0%,100%{transform:scaleY(-1.25)}25%,75%{transform:scaleY(.18)}50%{transform:scaleY(1.25)}}
+/* Left leg leads at phase zero; right arm leads with it. */
+#formationCanvas .salute-pose .swing-arm.right{transform:rotate(-145deg) scaleY(1.3);z-index:4}
+#formationCanvas .parade-pose .swing-arm.left{transform:rotate(-32deg) scaleY(1.55);z-index:4}
+#formationCanvas .parade-pose .swing-arm.right{transform:rotate(32deg) scaleY(1.55);z-index:4}
+#formationCanvas .parade-pose .swing-arm:after{content:"";position:absolute;bottom:-9%;left:5%;width:90%;height:25%;background:#e1e5e8;border-radius:50%}
+#formationCanvas .guidon .swing-arm.right{display:none}
+
+
+#formationCanvas .pose-limbs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+#formationCanvas .pose-limbs g{opacity:0;transition:opacity .18s ease}
+#formationCanvas .pose-limbs path{stroke:#174f85;stroke-width:20}
+#formationCanvas .pose-limbs .hand{r:7px;fill:#bfc5cb;stroke:#142b48;stroke-width:1}
+#formationCanvas .parade-pose .rear-hands{opacity:1}
+#formationCanvas .parade-pose .swing-arm{visibility:hidden}
+#formationCanvas .guidon .rear-right{display:none}
+#formationCanvas .salute-pose .saluting{opacity:1}
+#formationCanvas .salute-pose .pose-limbs{z-index:4}
+#formationCanvas .salute-pose .swing-arm.right{visibility:hidden}
+#formationCanvas .sprite-person:not(.cc) .saluting{transition-delay:.38s}
+#formationCanvas .cc .saluting path{stroke:#222b36}
+#formationCanvas .swing-arm.left{left:19%}#formationCanvas .swing-arm.right{right:19%}
+#formationCanvas .parade-pose .sprite-art::after{z-index:3}

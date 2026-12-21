@@ -1,0 +1,15 @@
+
+@media(min-width:900px){
+#simulatorView>main{grid-template-columns:minmax(0,1fr) 292px}
+#hud361rail{gap:14px}
+#hud361rail>.glass{margin-left:58px;margin-right:0;padding:12px 12px 10px;background:linear-gradient(145deg,#162b3de8,#080f19f5);border:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:inset 0 0 0 1px #526e84}
+#hud361rail .drawer{min-height:118px}
+#hud361rail .drawer.flight{min-height:186px}
+#hud361rail .drawer.closed .drawer-inner{transform:translateX(calc(100% - 58px))}
+#simulatorView #hud361rail .drawer-tab{flex:0 0 58px;width:58px;height:76px;min-height:76px;padding:12px;border:0;border-radius:0;background:linear-gradient(270deg,#101e2d,#344e64);clip-path:polygon(100% 0,45% 0,0 15%,0 85%,45% 100%,100% 100%);color:#b4ddf9;backdrop-filter:blur(14px)}
+#hud361rail .drawer-tab svg{width:30px;height:30px;margin:auto}
+#hud361rail .drawer-body{border:0;padding:14px 12px;background:linear-gradient(145deg,#162b3de8,#080f19f5);clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px),0 14px);box-shadow:inset 0 0 0 1px #526e84;font-family:Lexend,Arial,sans-serif}
+#hud361rail .hud362-title{font-family:'Exo 2',Arial,sans-serif;letter-spacing:1.4px;border-bottom:1px solid #526e84;padding-bottom:5px}
+#hud361rail .flight-line{border-color:#40576b80}
+#hud361rail .hud362-temp{font-family:'Exo 2',Arial,sans-serif}
+}

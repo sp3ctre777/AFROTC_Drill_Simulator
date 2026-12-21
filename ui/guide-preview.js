@@ -1,0 +1,1 @@
+populate(document.querySelector(".line-mini"),"line",false);populate(document.querySelector(".column-mini"),"column",false);

@@ -1,0 +1,1 @@
+body>#menuDialog[open]{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;z-index:999;max-width:calc(100vw - 96px);max-height:85dvh;overflow:auto;background:#101e2d;color:#d5e5f3;border:1px solid #789bb8;box-shadow:0 12px 40px #0008;padding:24px}body>#menuDialog:not([open]){display:none}

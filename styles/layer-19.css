@@ -1,0 +1,19 @@
+
+#simulatorView #cad358{box-sizing:border-box;width:calc(100% - 88px);max-width:none;margin:clamp(12px,2vh,24px) auto;padding:clamp(12px,1.3vw,24px);container-type:inline-size}
+#cad358 .workspace{min-height:calc(100dvh - 200px);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,2.5cqw,40px)}
+#cad358 .head{font-size:clamp(24px,3cqw,48px)}
+#cad358 .micro{font-size:clamp(11px,1.1cqw,18px)}
+#cad358 .stats{margin:clamp(12px,2vh,28px) 0}
+#cad358 .stats>div{padding:0 clamp(20px,5cqw,80px)}
+#cad358 .num{font-size:clamp(36px,5cqw,80px)}
+#cad358 .stage{font-size:clamp(11px,1.15cqw,18px);padding:clamp(9px,1cqw,16px) clamp(12px,2cqw,32px)}
+#cad358 .command{font-size:clamp(28px,4cqw,64px)}
+#cad358 .feet{height:clamp(150px,26vh,300px);gap:clamp(12px,4cqw,72px)}
+#cad358 .foot{width:clamp(80px,12cqw,190px);height:100%;font-size:clamp(11px,1.2cqw,18px)}
+#cad358 .foot svg{width:100%;height:85%;max-height:250px}
+#cad358 .either{width:clamp(62px,8cqw,125px);height:clamp(54px,7cqw,108px);font-size:clamp(13px,1.7cqw,26px)}
+#cad358 .either small{font-size:clamp(9px,1cqw,16px)}
+#simulatorView #cad358 .feedback{font-size:clamp(13px,1.3cqw,20px)}
+#cad358 .zone{top:calc(clamp(12px,1.3vw,24px) + clamp(16px,2.5cqw,40px));right:calc(clamp(12px,1.3vw,24px) + clamp(16px,2.5cqw,40px) + 50px)}
+#cad358 .trophy{top:calc(clamp(12px,1.3vw,24px) + clamp(16px,2.5cqw,40px));right:calc(clamp(12px,1.3vw,24px) + clamp(16px,2.5cqw,40px))}
+@media(max-width:600px){#simulatorView #cad358{width:calc(100% - 52px);margin:12px 8px 12px 44px;padding:8px}#cad358 .workspace{min-height:calc(100dvh - 170px);padding:12px}#cad358 .head{font-size:20px}#cad358 .stats>div{padding:0 10px}#cad358 .stage{font-size:9px;padding:8px 5px}#cad358 .feet{gap:5px;height:150px}#cad358 .foot{width:64px}#cad358 .zone{top:21px;right:64px}#cad358 .trophy{top:21px;right:14px}}

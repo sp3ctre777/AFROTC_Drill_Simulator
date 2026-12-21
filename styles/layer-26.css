@@ -1,0 +1,8 @@
+
+#marchCadence:empty{display:none}
+#marchCadence{font-size:10px;letter-spacing:1px;color:#b4ddf9;text-align:center;min-height:12px;font-variant-numeric:tabular-nums}
+#formationCanvas.march-clock-active .walking .step-foot,#formationCanvas.march-clock-active .walking .swing-arm{animation-duration:1s!important;animation-play-state:paused!important}
+#formationCanvas.march-clock-active .walking .step-foot.left,#formationCanvas.march-clock-active .walking .swing-arm.right{animation-delay:calc(-1 * var(--stride-clock,0ms))!important}
+#formationCanvas.march-clock-active .walking .step-foot.right,#formationCanvas.march-clock-active .walking .swing-arm.left{animation-delay:calc(-500ms - var(--stride-clock,0ms))!important}
+#formationCanvas.flank-pivot .walking .swing-arm{animation:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){#formationCanvas.march-clock-active .walking .step-foot,#formationCanvas.march-clock-active .walking .swing-arm{animation:none!important}}

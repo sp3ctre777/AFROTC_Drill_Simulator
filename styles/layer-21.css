@@ -1,0 +1,28 @@
+
+#simulatorView>main{max-width:none;display:grid;grid-template-columns:minmax(0,1fr);position:relative;padding:8px;margin:10px auto}
+#simulatorView>main>.panel{clip-path:none;padding:8px}
+#simulatorView>main>aside.panel{position:absolute;right:8px;top:8px;bottom:8px;width:min(340px,85%);overflow:auto;z-index:20;transform:translateX(110%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:0 0 25px #0008}
+#simulatorView>main.hud-open>aside.panel{transform:none;visibility:visible}
+#simulatorView>main{overflow:hidden}
+#simulatorView .formation-field{height:clamp(490px,72dvh,850px);padding:12px;position:relative}
+#simulatorView #formationCanvas{width:min(48%,48dvh,480px);margin:auto}
+#simulatorView .simulation-dock{max-width:680px;background:#101e2dcc;backdrop-filter:blur(10px);padding:8px;border:1px solid #40576b}
+#simulatorView .simulation-dock .statusline{display:none}
+#hud360{position:absolute;inset:10px 10px 110px;pointer-events:none;z-index:5;color:#dce8f2;font:12px 'IBM Plex Mono',monospace;transition:opacity .4s}
+#hud360>*{pointer-events:auto}
+#hud360 .glass{background:#101e2dc9;border:1px solid #526e84;border-radius:5px;padding:8px;backdrop-filter:blur(10px)}
+#hud360 .mapstack{position:absolute;right:0;top:0;width:146px;display:grid;gap:5px}
+#hud360 svg{display:block;width:100%}
+#hud360 .compass{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap}
+#hud360 .tools{position:absolute;left:0;bottom:0;display:flex;gap:5px}
+#hud360 button{padding:7px!important;min-height:34px!important}
+#hud360 .status{position:absolute;right:0;bottom:0}
+#hud360 .readout{position:absolute;left:0;top:0;max-width:190px}
+#hud360 .arrow{transition:transform .45s ease;transform-origin:60px 60px}
+#simulatorView .formation-field.hud-idle #hud360{opacity:.55}
+#simulatorView .formation-field.hud-idle #hud360:hover{opacity:1}
+#simulatorView .formation-field.immersive #hud360>*:not(.tools),#simulatorView .formation-field.immersive .simulation-dock{visibility:hidden}
+#simulatorView .formation-field.immersive #hud360 .tools button:not([data-hud="immersive"]){display:none}
+#simulatorView .formation-field:fullscreen{height:100%;width:100%;background:#101e2d}
+@media(max-width:650px){#hud360 .mapstack{width:100px}#hud360 .compass{top:145px;left:auto;right:0;transform:none}#hud360 .readout{max-width:130px}#simulatorView #formationCanvas{width:min(75%,320px)}}
+@media(prefers-reduced-motion:reduce){#hud360,#hud360 .arrow,#simulatorView>main>aside.panel{transition:none}}

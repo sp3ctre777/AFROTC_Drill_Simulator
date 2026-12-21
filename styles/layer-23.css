@@ -1,0 +1,25 @@
+
+@media(min-width:900px){
+#simulatorView>main{width:calc(100% - 56px);margin-left:56px;margin-right:0;grid-template-columns:minmax(0,1fr) 264px}
+#hud361rail{overflow:visible;gap:10px}
+#hud361rail>.glass{margin-left:36px;margin-right:8px;padding:6px}
+#hud361rail .drawer{overflow:hidden;min-height:108px}
+#hud361rail .drawer.flight{min-height:174px}
+#hud361rail .drawer-inner{align-items:center}
+#hud361rail .drawer.closed .drawer-inner{transform:translateX(calc(100% - 36px))}
+#simulatorView #hud361rail .drawer-tab{flex:0 0 36px;width:36px;height:48px;min-height:48px;writing-mode:horizontal-tb;transform:none;clip-path:polygon(25% 0,100% 0,100% 100%,25% 100%,0 75%,0 25%);padding:7px;background:#20394e;border:1px solid #789bb8}
+#hud361rail .drawer-tab:hover{filter:drop-shadow(0 0 5px #8bd6ff);background:#36556d!important}
+#hud361rail .drawer-tab svg{width:22px;height:22px}
+#hud361rail .drawer-body{border-radius:0;padding:10px;background:linear-gradient(135deg,#192d3de8,#0d1925f5);font:11px Arial,sans-serif}
+#hud361rail .drawer.closed .drawer-body{visibility:visible}
+#hud361rail .flight-line{display:flex;align-items:center;gap:6px;padding:5px 0}
+#hud361rail .flight-line svg{width:18px;height:18px;flex:none}
+#hud361rail .flight-line span:last-child{margin-left:auto;text-align:right;color:#e0edf5}
+#hud361rail .hud362-label{color:#91a9be;font-size:9px;letter-spacing:.5px}
+#hud361rail .hud362-weather{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:center}
+#hud361rail .hud362-temp{font-size:29px;color:#e0edf5}
+#hud361rail .hud362-title{font-size:10px;letter-spacing:1px;color:#b4ddf9;margin-bottom:7px}
+#hud361rail .hud362-weather small{display:block;color:#91a9be;font-size:9px}
+#hud361rail .hud362-weather strong{display:block;font-size:12px;margin-bottom:5px}
+#hud361rail .arrow{transition:none}
+}

@@ -1,0 +1,1 @@
+document.getElementById("submitFeedback").addEventListener("click",()=>window.open("https://forms.gle/kpgqF8JxK7ZLvKek7","_blank","noopener,noreferrer"));

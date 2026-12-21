@@ -1,0 +1,1 @@
+(()=>{const root=document.getElementById('simulatorView'),nav=root.querySelector('main').previousElementSibling,meta=root.querySelector('.tactical359 .meta strong');if(nav&&meta)nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{meta.textContent=b.textContent.trim().toUpperCase()}));})();

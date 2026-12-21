@@ -1,0 +1,27 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@500&family=IBM+Plex+Mono:wght@400&family=Lexend:wght@300;400&display=swap');
+#simulatorView,#guideView{--ink:#dce8f2;--muted:#a3b6c8;--line:#40576b;--blue:#24394d;--green:#79d7a7;--red:#ff9aa6;min-height:100dvh;color:var(--ink);background-color:#080e17;background-image:linear-gradient(#789bb80e 1px,transparent 1px),linear-gradient(90deg,#789bb80e 1px,transparent 1px);background-size:32px 32px;font:400 14px/1.55 Lexend,Arial,sans-serif}
+#simulatorView>.tactical359,#guideView>.tactical359{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px max(24px,calc((100% - 1180px)/2));background:linear-gradient(100deg,#101e2d,#152638);border-bottom:1px solid #40576b}
+.tactical359:after{content:"";position:absolute;bottom:0;left:max(24px,calc((100% - 1180px)/2));width:120px;height:2px;background:#b4ddf9;box-shadow:0 0 5px #b4ddf959}
+.tactical359 h1{font:500 clamp(19px,3vw,28px)/1.2 'Exo 2',Arial,sans-serif;margin:0;color:#e5eff7}
+.tactical359 .sub,.tactical359 .meta{font:400 11px/1.5 'IBM Plex Mono',monospace;letter-spacing:1px;color:#a3b6c8}
+.tactical359 .meta{text-align:right;background:#24394d;padding:8px 12px 8px 22px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px);white-space:nowrap}.tactical359 .meta strong{display:block;color:#b4ddf9;font-weight:400}
+#simulatorView>main,#guideView>.guide-wrap{background:#080e17;border:1px solid #40576b;padding:18px;margin:18px auto;width:calc(100% - 88px);max-width:1180px;gap:12px}
+#simulatorView .panel{background:#101e2d;border:1px solid #40576b;border-radius:0;box-shadow:none;padding:16px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+#simulatorView .panel>h2{font:500 18px 'Exo 2',sans-serif;border-left:3px solid #b4ddf9;padding-left:9px;color:#dce8f2}
+#simulatorView .field{background:#101e2d;border-color:#40576b;border-radius:3px}
+#simulatorView .field:before{background-image:linear-gradient(#789bb81a 1px,transparent 1px),linear-gradient(90deg,#789bb81a 1px,transparent 1px)}
+#simulatorView .simulation-dock{background:#101e2d;color:#dce8f2;border-color:#40576b}
+#simulatorView .pill,#simulatorView .feedback,#simulatorView .log{background:#101e2d;color:#dce8f2;border-color:#40576b}
+#simulatorView .feedback.good{color:#79d7a7}#simulatorView .feedback.bad{color:#ff9aa6}
+#simulatorView .command-list .command,#simulatorView .log div{border-color:#34495d;color:#a3b6c8}
+#simulatorView .command-list code{color:#b4ddf9}
+#simulatorView input{background:#080e17;color:#dce8f2;border:1px solid #40576b;border-radius:3px}
+#simulatorView button:not(.foot):not(.either),#guideView button{font:400 14px Lexend,Arial,sans-serif;min-height:44px;background:#101e2d;color:#dce8f2;border:1px solid #40576b;transition:background .15s,color .15s}
+#simulatorView .panel button,#simulatorView .simulation-dock button{border-left:3px solid #526e84;border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+#simulatorView button:hover,#guideView button:hover{background:#24394d;color:#b4ddf9;border-color:#789bb8}
+#simulatorView button:focus-visible,#guideView button:focus-visible{outline:2px solid #b4ddf9;outline-offset:-3px}
+#guideView .guide-header{background:#101e2d;color:#dce8f2;border:1px solid #34495d;border-radius:3px;padding:20px}
+#guideView .guide-header h1{font:500 26px 'Exo 2',sans-serif}
+#simulatorView footer{color:#a3b6c8}
+@media(max-width:780px){#simulatorView>main,#guideView>.guide-wrap{width:calc(100% - 48px);margin-left:44px;padding:10px} .tactical359 .meta{font-size:9px;letter-spacing:0}.tactical359 .sub{font-size:9px}}
