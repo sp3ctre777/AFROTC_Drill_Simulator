@@ -2,6 +2,7 @@
 let busy=false, generation=0, drift={}, resetPose=false;
 const state={
   fallenOut:false,
+  outElapsed:0,
   salute:false,
   pivoted:false,
   baseLayout:'line',
@@ -113,7 +114,7 @@ function waitForMotion(token){
   if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="anatomy" viewBox="0 0 130 120" aria-hidden="true"><g class="shoulders"><rect x="25" y="50" width="80" height="20" rx="2"/></g><g class="body-core"><ellipse cx="65" cy="60" rx="25" ry="25"/></g><g class="head-core"><ellipse cx="65" cy="60" rx="17" ry="23"/></g></svg><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><ellipse class="hand" cx="74" cy="26" rx="9" ry="4.5"/></g></svg></span><small>'+label+'</small>';if(live&&label==='DT'){node.querySelector('small')?.remove();node.title='';}else{node.title=label;}canvas.appendChild(node);}
   const out=live&&state.fallenOut&&id!=='cc';
   const [x,y]=out?scattered[id]:live?liveSlot(id):layouts[formation][id];
-  const target=live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
+  const target=out?(huddleAngles[id]??state.flightAngle):live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
   const px=out?Math.max(10,Math.min(90,12.5+x*25)):12.5+x*25,py=out?Math.max(10,Math.min(90,12.5+y*25)):12.5+y*25;
   if(live)motion.points[id]={x:motion.origin.x+(px-12.5)/25,y:motion.origin.y+(py-12.5)/25,angle:target};
   const oldX=Number(node.dataset.x),oldY=Number(node.dataset.y);
@@ -171,6 +172,17 @@ function nextStrike(clock,foot=null){
  return i*STEP_MS;
 }
 function vec(angle){const a=angle*Math.PI/180;return [Math.sin(a),-Math.cos(a)];}
+function introduceDrift(id,dx,dy){
+ if(!/^d[1-4]$/.test(id)||!motion.points[id])return;
+ const prev=drift[id]||[0,0], limit=.07; // 2.8 inches on nominal 40-inch grid
+ const next=[Math.max(-limit,Math.min(limit,prev[0]+dx)),Math.max(-limit,Math.min(limit,prev[1]+dy))];
+ drift[id]=next;motion.points[id].x+=next[0]-prev[0];motion.points[id].y+=next[1]-prev[1];
+}
+function occasionalDrift(chance){
+ if(Math.random()>=chance)return;
+ const id='d'+(1+Math.floor(Math.random()*4));
+ introduceDrift(id,(Math.random()-.5)*.065,(Math.random()-.5)*.065);
+}
 function marchAdvance(dt){
  if(state.movement!=='Marching')return;
  const distance=dt*STEP_DISTANCE/STEP_MS,[dx,dy]=vec(state.flightAngle);
@@ -209,12 +221,12 @@ function resetMarch(){
 }
 function queueFlank(delta,token){
  const foot=delta>0?'right':'left';
- motion.pending={kind:'flank',delta,foot,token,phase:'waiting',at:nextStrike(motion.clock,foot)};
+ motion.pending={kind:'flank',delta,foot,token,phase:'waiting',at:window.AlphaInput?.executionClock??nextStrike(motion.clock,foot)};
 }
 async function finishMarchHalt(token){
  if(token!==generation)return;
  const post=guidonSlot().slice();
- state.movement='Halted';state.position='Attention';state.ccAngle=ccFacing();
+ occasionalDrift(.25);state.movement='Halted';state.position='Attention';state.ccAngle=ccFacing();
  render();paintWorld();
  const nodes=[...$('formationCanvas').querySelectorAll('.sprite-person')];
  nodes.forEach(n=>n.classList.add('stomping'));
@@ -254,7 +266,7 @@ function advanceMarchClock(dt){
  // Split the frame exactly at cadence events instead of relying on timers.
  while(advancing()&&motion.clock<end){
   const p=motion.pending,t=Math.min(end,p?.at??Infinity);
-  marchAdvance(t-motion.clock);motion.clock=t;
+  const prior=motion.clock;marchAdvance(t-motion.clock);motion.clock=t;if(state.movement==='Marching'&&Math.floor(prior/STEP_MS)!==Math.floor(t/STEP_MS))occasionalDrift(p?.kind==='flank'?.30:.10);
   if(p&&motion.clock>=p.at)processMarchEvent(p);
  }
 }
@@ -263,16 +275,16 @@ function execute(){
  const raw=$('commandInput').value.trim();if(!raw)return;
  const c=raw.toLowerCase().replace(/[.,]/g,'').replace(/\s+/g,' ');
  const halted=state.movement==='Halted',attention=state.position==='Attention';
- const fail=reason=>{addLog(raw,'ERROR: '+reason);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';focusCommandInput();};
+ const fail=reason=>{addLog(raw,'ERROR: '+reason);say(reason,false);$('commandInput').value='';focusCommandInput();};
  if(busy)return fail('Premature command: personnel still moving.');
  let result='',after=null,animate=true,facingSteps=null;
  if(state.salute&&c!=='order arms')return fail('Order, ARMS required.');
  if(/^flight in three elements (line|column) formation fall in$/.test(c)){
   if(!halted)return fail('Halt first.');
-  state.guidonMotion=null;state.guidonHold=null;state.baseLayout=c.includes('column')?'column':'line';state.formation=state.baseLayout;state.fallenOut=false;state.ccPost=null;state.ccRear=false;state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};after=()=>cameraTo(0);result='Flight formed.';
+  state.guidonMotion=null;state.guidonHold=null;state.baseLayout=c.includes('column')?'column':'line';state.formation=state.baseLayout;state.fallenOut=false;state.outElapsed=0;state.ccPost=null;state.ccRear=false;state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};after=()=>cameraTo(0);result='Flight formed.';
  }else if(c==='fall out'||c==='flight fall out'){
   if(!halted||state.fallenOut)return fail('FALL OUT requires a formed halted flight.');
-  makeHuddles();state.fallenOut=true;state.position='Fallen Out';result='Flight falls out.';
+  Object.assign(scattered,JSON.parse(JSON.stringify(scatterBase)));for(const k in huddleAngles)delete huddleAngles[k];state.fallenOut=true;state.outElapsed=0;state.position='Fallen Out';result='Flight falls out.';
  }else if(state.fallenOut)return fail('Fall in first.');
  else if(['right face','left face','about face'].includes(c)){
   if(!halted||!attention)return fail('Facing requires halted Attention.');
@@ -292,8 +304,8 @@ function execute(){
  }else if(['right flank march','left flank march'].includes(c)){
   if(!attention||state.movement!=='Marching')return fail('Flank requires forward marching at Attention.');
   busy=true;const token=++generation;queueFlank(c==='right flank march'?90:-90,token);
-  const foot=motion.pending.foot;addLog(raw,'OK: Queued for the next '+foot+' heel strike.');
-  $('commandInput').value='';say('Flank queued for '+foot+' foot.',true);focusCommandInput();return;
+  const foot=motion.pending.foot;addLog(raw,'OK: Flank accepted for '+foot+' heel strike.');
+  $('commandInput').value='';say('Flank accepted on '+foot+' foot.',true);focusCommandInput();return;
  }else if(c==='flight halt'){
   if(halted)return fail('Flight already halted.');
   busy=true;const token=++generation;
@@ -317,14 +329,14 @@ function execute(){
  }else return fail('Unrecognized or unsupported command.');
  const token=++generation;busy=animate;
   if(facingSteps)runFacing(token,facingSteps,after);
-  else{render();if(animate)settle(token,after);else if(after)after();}
+  else{render();if(animate)settle(token,()=>{if(/^flight in three elements/.test(c)){occasionalDrift(.18);render();}if(after)after();});else if(after)after();}
  addLog(raw,'OK: '+result);$('feedback').textContent='Command recorded.';$('feedback').className='feedback';$('commandInput').value='';focusCommandInput();
 }
 $('rotateView').addEventListener('click',()=>{if(returningView)return;$('formationCanvas').classList.remove('stationary-return');document.querySelector('.formation-field').classList.remove('stationary-return');state.cameraRotation=-state.flightAngle;$('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');});
-$("execute").addEventListener("click",execute);
-$("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")execute()});
+
+
 $("reset").addEventListener("click",()=>{
-  generation++;busy=false;resetMarch();drift={};state.fallenOut=false;state.salute=false;state.guidonMotion=null;autoMarchView=false;returningView=false;
+  generation++;busy=false;resetMarch();drift={};state.fallenOut=false;state.outElapsed=0;state.salute=false;state.guidonMotion=null;autoMarchView=false;returningView=false;
   state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.ccPost=null;
   state.position="Attention";
   state.direction="Front";

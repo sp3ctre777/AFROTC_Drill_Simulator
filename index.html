@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AFROTC Drill Simulator · Version 3.67</title>
+<title>AFROTC Drill Simulator · V4.0 Alpha 1</title>
 <link rel="stylesheet" href="styles/layer-01.css"></head>
 <body>
 <section id="homeView" class="app-view home-screen">
 <canvas id="menuScene" width="1672" height="941" aria-hidden="true"></canvas><div class="menu-shade"></div>
 <div class="menu-content"><div class="menu-brand">AIR FORCE ROTC<br>DETACHMENT 330</div><h1>AFROTC<br>DRILL</h1><p class="menu-subtitle">DRILL SIMULATOR</p>
 <nav class="menu-nav" aria-label="Main menu"><div class="shell"><button class="active" data-view="simulator" aria-label="Start Simulator"><span class="num" aria-hidden="true">01</span><span>START SIMULATOR</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-view="guide" aria-label="Drill Guide"><span class="num" aria-hidden="true">02</span><span>DRILL GUIDE</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="settings" aria-label="Settings"><span class="num" aria-hidden="true">03</span><span>SETTINGS</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="history" aria-label="Version History"><span class="num" aria-hidden="true">04</span><span>VERSION HISTORY</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="about" aria-label="About"><span class="num" aria-hidden="true">05</span><span>ABOUT</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button id="submitFeedback" type="button" aria-label="Submit Feedback (opens in a new tab)"><span class="num" aria-hidden="true">06</span><span>SUBMIT FEEDBACK</span><span class="arrow" aria-hidden="true">↗</span></button></div></nav></div>
-<div class="menu-footer"><div>Designed &amp; Developed by<strong>Galia, Emmanuel III</strong></div><div>OLD LINE, STRONG LINE<br>V3.58</div></div>
+<div class="menu-footer"><div>Designed &amp; Developed by<strong>Galia, Emmanuel III</strong></div><div>OLD LINE, STRONG LINE<br>V4.0 ALPHA 1</div></div>
 <dialog id="menuDialog"><h2 id="menuDialogTitle"></h2><div id="menuDialogBody"></div><button id="menuClose">Close</button></dialog>
 </section>
 
@@ -87,7 +87,7 @@
 <footer>Prototype only — validate local training expectations with Detachment 330 before using as an instructional authority.</footer>
 
 <link rel="stylesheet" href="styles/layer-02.css">
-<script src="engine/legacy-flight.js"></script>
+<script src="data/commands.js"></script><script src="engine/foundation.js"></script><script src="engine/session-store.js"></script><script src="engine/legacy-flight.js"></script>
 
 </section>
 
@@ -107,7 +107,7 @@
     </header>
 
     <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes the current Version 3.67 simulator and its implemented behavior. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
+      <strong>Accuracy note:</strong> This guide describes provisional Alpha 1 prototype behavior. No command is certified; see the repository DAF verification matrix. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
     </div>
 
     <nav class="guide-tabs" aria-label="Guide sections">
@@ -190,4 +190,4 @@
 <link rel="stylesheet" href="styles/layer-10.css">
 <script src="modules/quiz.js"></script><link rel="stylesheet" href="styles/layer-11.css"><script src="ui/phantom-navigation.js"></script><link rel="stylesheet" href="styles/layer-12.css"><script src="modules/cadence-layout.js"></script><link rel="stylesheet" href="styles/layer-13.css"><script src="modules/cadence-game.js"></script><link rel="stylesheet" href="styles/layer-14.css"><link rel="stylesheet" id="phantom-hud-style" href="styles/layer-15.css">
 <link rel="stylesheet" href="styles/layer-16.css"><link rel="stylesheet" id="universal359" href="styles/layer-17.css"><script src="ui/module-header.js"></script><link rel="stylesheet" id="cadence359" href="styles/layer-18.css"><script src="ui/cadence-icons.js"></script><link rel="stylesheet" id="cadence-fluid359" href="styles/layer-19.css"><link rel="stylesheet" id="cadence-balance359" href="styles/layer-20.css"><script id="module-routes359" src="ui/module-routes.js"></script><link rel="stylesheet" id="hud360" href="styles/layer-21.css"><script id="hud360-script" src="ui/hud-base.js"></script><link rel="stylesheet" id="hud361" href="styles/layer-22.css"><script id="hud361-script" src="ui/hud-layout.js"></script><link rel="stylesheet" id="hud362" href="styles/layer-23.css"><script id="hud362-script" src="ui/hud-drawers.js"></script><link rel="stylesheet" id="hud363" href="styles/layer-24.css"><link rel="stylesheet" id="facing365" href="styles/layer-25.css"><link rel="stylesheet" id="march366" href="styles/layer-26.css"><script id="march366-readout" src="ui/cadence-readout.js"></script>
-<link rel="stylesheet" id="responsive367" href="styles/layer-27.css"></body></html>
+<link rel="stylesheet" id="responsive367" href="styles/layer-27.css"><link rel="stylesheet" href="styles/alpha-foundation.css"><script src="ui/command-input.js"></script><script src="ui/session.js"></script><script src="ui/flight-view.js"></script></body></html>

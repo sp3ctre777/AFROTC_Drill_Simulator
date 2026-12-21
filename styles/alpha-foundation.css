@@ -1,0 +1,10 @@
+/* The existing Phantom/Tactical layout is unchanged. */
+.alpha-recovery{background:#101e2d;color:#dce8f2;border:1px solid #789bb8;padding:24px;width:min(460px,calc(100% - 32px));box-shadow:0 0 35px #000a;border-radius:4px}
+.alpha-recovery::backdrop{background:#02070bc0;backdrop-filter:blur(6px)}
+.alpha-actions{display:flex;gap:8px;flex-wrap:wrap}.alpha-actions button{min-height:44px;flex:1}.alpha-save-note{font-size:12px;color:#a3b6c8}
+#simulatorView #formationCanvas{scale:1;transition:transform .45s ease,scale .45s ease}
+#simulatorView .alpha-marching #formationCanvas{scale:.85}
+#formationCanvas.alpha-manual-cc{cursor:crosshair}
+#alphaOutTimer{font:11px 'IBM Plex Mono',monospace;color:#b4ddf9;padding:4px 0}
+#alphaOutTimer[data-urgency="waiting"]{color:#e4bd7b}#alphaOutTimer[data-urgency="extended"]{color:#ef9999}
+@media(prefers-reduced-motion:reduce){#simulatorView #formationCanvas{transition:none!important}}
