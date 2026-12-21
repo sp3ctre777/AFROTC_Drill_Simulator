@@ -3,7 +3,7 @@
   const source='https://static.e-publishing.af.mil/production/1/af_a1/publication/dafpam34-1203/dafpam34-1203.pdf';
   const normalize=s=>String(s).toLowerCase().replace(/[.,]/g,'').trim().replace(/\s+/g,' ');
   const rows=[
-    ['fall-in-line','FALL IN',null,'FALL IN','4.3.1–4.3.1.4','legacy','CC/GB adaptation and automatic dress/ready-front pending',['Flight, in three elements, line formation, FALL IN','Flight, FALL IN']],
+    ['fall-in-line','FALL IN',null,'FALL IN','4.3.1–4.3.1.4','prototype','Guide-first staging; exact CC/GB posts, collision routing and automatic dress/ready-front pending',['Flight, in three elements, line formation, FALL IN','Flight, FALL IN']],
     ['fall-in-column','FALL IN — Column',null,'FALL IN','4.3.1, 4.3.2','local-unverified','DAF initial assembly is line; direct column assembly needs applicable local authority',['Flight, in three elements, column formation, FALL IN']],
     ['fall-out','FALL OUT',null,'FALL OUT','3.3.1.4','legacy','Immediate area; urgency/rest zones are gameplay only',['Flight, FALL OUT']],
     ['cover','COVER',null,'COVER','4.4.2','legacy','Column/inverted column; reference person must not move'],

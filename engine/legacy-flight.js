@@ -1,5 +1,5 @@
 
-let busy=false, generation=0, drift={}, resetPose=false;
+let busy=false, generation=0, drift={}, resetPose=false, assembly=null;
 const state={
   fallenOut:false,
   outElapsed:0,
@@ -7,6 +7,7 @@ const state={
   pivoted:false,
   baseLayout:'line',
   ccPost:null,
+  formationOffset:[0,0],
   ccRear:false,
   flightAngle:0, ccAngle:180,
   guidonMotion:null, // Temporary independent pose for a multi-stage facing maneuver.
@@ -32,7 +33,7 @@ const motion={origin:{x:0,y:0},points:{},clock:0,pending:null};
 const STEP_MS=500, STEP_DISTANCE=.6; // 120 steps/minute; 24-inch step on a nominal 40-inch slot grid.
 const scattered={guidon:[3.65,.15],deputy:[-.15,3.65],e1l:[.05,.15],e2l:[3.65,1.15],e3l:[3.65,3.65],d1:[-.15,1.2],d2:[-.15,2.4],d3:[1.1,3.65],d4:[2.4,3.65]};
 const scatterBase=JSON.parse(JSON.stringify(scattered));
-function heading(id,formation){return id==='cc'?state.ccAngle:id==='guidon'&&state.guidonMotion?state.guidonMotion.angle:state.flightAngle;}
+function heading(id,formation){if(assembly)return assembly.poses[id].angle;return id==='cc'?state.ccAngle:id==='guidon'&&state.guidonMotion?state.guidonMotion.angle:state.flightAngle;}
 let stationaryReturn=false;
 let returningView=false;
 function finishReturn(){state.cameraRotation=0; returningView=false; for(const el of [$("formationCanvas"),document.querySelector(".formation-field")]){el.classList.remove("stationary-return");el.style.setProperty("--camera-rotation","0deg");}}
@@ -48,15 +49,16 @@ function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.
   return {formation:orientation%2?'column':'line',inverted:orientation>=2,
     guidon:[anchor[0]+offset[0],anchor[1]+offset[1]],direction:['Front','Right','Rear','Left'][q]};
  }
+ function offsetSlot(slot){return [slot[0]+state.formationOffset[0],slot[1]+state.formationOffset[1]];}
  function guidonSlot(){
-  return state.guidonMotion?state.guidonMotion.slot:state.guidonHold??facingGeometry(state.baseLayout,state.flightAngle).guidon;
+  return state.guidonMotion?state.guidonMotion.slot:state.guidonHold??offsetSlot(facingGeometry(state.baseLayout,state.flightAngle).guidon);
  }
  // Det 025 Training Manual, p.47: face with the flight, face along the outside of
  // the formation, march to the new post, halt, and line up with the flight.
  // The reverse route and alternative face commands use the same geometry.
  function guidonFacingPlan(base,fromAngle,delta,startSlot=null){
-  const from=startSlot??facingGeometry(base,fromAngle).guidon;
-  const toAngle=fromAngle+delta,to=facingGeometry(base,toAngle).guidon;
+  const from=startSlot??offsetSlot(facingGeometry(base,fromAngle).guidon);
+  const toAngle=fromAngle+delta,to=offsetSlot(facingGeometry(base,toAngle).guidon);
   const steps=[{slot:from,angle:toAngle,phase:'Face with the flight'}];
   if(from[0]===to[0]&&from[1]===to[1])return steps;
   const travel=nearestAngle(toAngle,Math.atan2(to[0]-from[0],from[1]-to[1])*180/Math.PI,true);
@@ -67,12 +69,12 @@ function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.
  }
  function liveSlot(id){
  if(id==='guidon')return guidonSlot();
- if(id==='cc')return state.ccPost||(state.baseLayout==='column'?[2,-.65]:layouts.line.cc);
- const p=layouts[state.baseLayout][id],d=drift[id]||[0,0];return [p[0]+d[0],p[1]+d[1]];
+ if(id==='cc')return state.ccPost||offsetSlot(state.baseLayout==='column'?[2,-.65]:layouts.line.cc);
+ const p=layouts[state.baseLayout][id],d=drift[id]||[0,0];return offsetSlot([p[0]+d[0],p[1]+d[1]]);
 }
 function ccFacing(){
  if(state.formation==='column')return state.flightAngle;
- const p=liveSlot('cc'),l=layouts[state.baseLayout],center=[(l.e1l[0]+l.e3l[0])/2,(l.e1l[1]+l.e3l[1])/2];
+ const p=liveSlot('cc'),l=layouts[state.baseLayout],center=offsetSlot([(l.e1l[0]+l.e3l[0])/2,(l.e1l[1]+l.e3l[1])/2]);
  return Math.round(Math.atan2(center[0]-p[0],p[1]-center[1])*180/Math.PI/90)*90;
 }
 function nearestAngle(from,to,clockwiseHalfTurn=false){const d=((to-from+540)%360+360)%360-180;return from+(clockwiseHalfTurn&&d===-180?180:d);}
@@ -113,9 +115,10 @@ function waitForMotion(token){
   let node=canvas.querySelector('[data-person-id="'+id+'"]');
   if(!node){node=document.createElement('div');node.className='sprite-person '+id;node.dataset.personId=id;node.innerHTML='<span class="sprite-art"><i class="step-foot left"><b></b></i><i class="step-foot right"><b></b></i><i class="swing-arm left"></i><i class="swing-arm right"></i><svg class="anatomy" viewBox="0 0 130 120" aria-hidden="true"><g class="shoulders"><rect x="25" y="50" width="80" height="20" rx="2"/></g><g class="body-core"><ellipse cx="65" cy="60" rx="25" ry="25"/></g><g class="head-core"><ellipse cx="65" cy="60" rx="17" ry="23"/></g></svg><svg class="pose-limbs" viewBox="0 0 130 120" aria-hidden="true"><g class="rear-hands" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="rear-left" d="M30 60 L30 83 L73 94"/><path class="rear-right" d="M100 60 L100 83 L57 94"/><circle class="rear-left hand" cx="73" cy="94" r="5"/><circle class="rear-right hand" cx="57" cy="94" r="5"/></g><g class="saluting" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M100 60 L106 43 L82 30"/><ellipse class="hand" cx="74" cy="26" rx="9" ry="4.5"/></g></svg></span><small>'+label+'</small>';if(live&&label==='DT'){node.querySelector('small')?.remove();node.title='';}else{node.title=label;}canvas.appendChild(node);}
   const out=live&&state.fallenOut&&id!=='cc';
-  const [x,y]=out?scattered[id]:live?liveSlot(id):layouts[formation][id];
-  const target=out?(huddleAngles[id]??state.flightAngle):live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
-  const px=out?Math.max(10,Math.min(90,12.5+x*25)):12.5+x*25,py=out?Math.max(10,Math.min(90,12.5+y*25)):12.5+y*25;
+  const assembling=live&&assembly;
+  const [x,y]=assembling?assembly.poses[id].slot:out?scattered[id]:live?liveSlot(id):layouts[formation][id];
+  const target=assembling?assembly.poses[id].angle:out?(huddleAngles[id]??state.flightAngle):live?heading(id,formation):(formation==='line'&&id==='cc'?180:0);
+  const px=out&&!assembling?Math.max(10,Math.min(90,12.5+x*25)):12.5+x*25,py=out&&!assembling?Math.max(10,Math.min(90,12.5+y*25)):12.5+y*25;
   if(live)motion.points[id]={x:motion.origin.x+(px-12.5)/25,y:motion.origin.y+(py-12.5)/25,angle:target};
   const oldX=Number(node.dataset.x),oldY=Number(node.dataset.y);
   const moved=live&&!resetPose&&node.dataset.x!==undefined&&(oldX!==px||oldY!==py);
@@ -143,11 +146,11 @@ function renderFormation(){
  $('formationCanvas').style.setProperty('--camera-rotation',state.cameraRotation+'deg');
  document.querySelector('.formation-field').style.setProperty('--camera-rotation',state.cameraRotation+'deg');
  populate($('formationCanvas'),state.formation,true);
- $('formationStatus').textContent='Formation: '+(state.fallenOut?'Fallen Out':formationLabel());
+ $('formationStatus').textContent='Formation: '+(assembly?'Forming — '+assembly.phase:state.fallenOut?'Fallen Out':formationLabel());
 }
 function render(){
   renderFormation();
-  $("position").textContent="Position: "+state.position;
+  $("position").textContent="Position: "+(assembly?'Forming':state.position);
   $("direction").textContent="Facing: "+state.direction;
   $("movement").textContent="Movement: "+state.movement;
 }
@@ -270,6 +273,49 @@ function advanceMarchClock(dt){
   if(p&&motion.clock>=p.at)processMarchEvent(p);
  }
 }
+// Alpha 2: staged assembly on the existing prototype grid. The line template's
+// spacing and fixed north heading are provisional; local Det 330 procedure is not certified.
+function planAssembly(base,anchor){
+ const layout=layouts[base],cc=base==='line'?anchor:[2,-.65];
+ const offset=base==='line'?[cc[0]-layout.cc[0],cc[1]-layout.cc[1]]:[0,0];
+ const guide=[layout.guidon[0]+offset[0],layout.guidon[1]+offset[1]];
+ const targets={cc:cc.slice(),guidon:guide};
+ for(const [id] of people)if(id!=='cc'&&id!=='guidon'){
+   targets[id]=[guide[0]+layout[id][0]-layout.guidon[0],guide[1]+layout[id][1]-layout.guidon[1]];
+ }
+ // Prototype pad boundaries: reject unsuitable CC positions rather than silently moving him.
+ if(base==='line'&&Object.values(targets).some(([x,y])=>x<-.36||x>3.36||y<-.36||y>3.36))return null;
+ return {offset,targets,groups:[['guidon'],['e1l'],['e2l','e3l'],['d1','d2','d3','d4','deputy']]};
+}
+function startAssembly(base,plan){
+ const poses={};
+ for(const [id] of people){
+   const p=motion.points[id],slot=p?[p.x-motion.origin.x,p.y-motion.origin.y]:liveSlot(id);
+   poses[id]={slot:slot.slice(),angle:p?.angle??heading(id)};
+ }
+ assembly={base,plan,poses,index:-1,elapsed:0,phase:'Guide taking post'};
+ busy=true;generation++;
+ state.outElapsed=0;
+ // The CC holds the selected post; column is retained as a provisional local variant.
+ assembly.poses.cc={slot:plan.targets.cc.slice(),angle:base==='line'?180:0};
+ advanceAssembly(0);
+}
+function advanceAssembly(dt){
+ if(!assembly)return;
+ const a=assembly;a.elapsed+=dt;
+ if(a.index>=0&&a.elapsed<1900)return;
+ a.elapsed=0;a.index++;
+ if(a.index>=a.plan.groups.length){
+   state.baseLayout=a.base;state.formation=a.base;state.formationOffset=a.plan.offset;
+   state.fallenOut=false;state.guidonMotion=null;state.guidonHold=null;state.ccPost=null;state.ccRear=false;
+   state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};
+   assembly=null;busy=false;render();cameraTo(0);say('Flight formed. Prototype spacing; procedural validation pending.');return;
+ }
+ const groups=a.plan.groups[a.index];
+ a.phase=['Guide taking post','First element leader','Remaining element leaders','Remaining flight'][a.index];
+ for(const id of groups)a.poses[id]={slot:a.plan.targets[id].slice(),angle:0};
+ render();
+}
 function focusCommandInput(){const input=$('commandInput');if(matchMedia('(max-width:899px), (max-height:550px) and (pointer:coarse)').matches)input.blur();else input.focus();}
 function execute(){
  const raw=$('commandInput').value.trim();if(!raw)return;
@@ -281,7 +327,9 @@ function execute(){
  if(state.salute&&c!=='order arms')return fail('Order, ARMS required.');
  if(/^flight in three elements (line|column) formation fall in$/.test(c)){
   if(!halted)return fail('Halt first.');
-  state.guidonMotion=null;state.guidonHold=null;state.baseLayout=c.includes('column')?'column':'line';state.formation=state.baseLayout;state.fallenOut=false;state.outElapsed=0;state.ccPost=null;state.ccRear=false;state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};after=()=>cameraTo(0);result='Flight formed.';
+  const base=c.includes('column')?'column':'line',plan=planAssembly(base,liveSlot('cc'));
+  if(!plan)return fail('Insufficient space for line formation. Move the CC toward the front center of the drill pad.');
+  startAssembly(base,plan);addLog(raw,'OK: Guide-first assembly initiated.');$('commandInput').value='';focusCommandInput();return;
  }else if(c==='fall out'||c==='flight fall out'){
   if(!halted||state.fallenOut)return fail('FALL OUT requires a formed halted flight.');
   Object.assign(scattered,JSON.parse(JSON.stringify(scatterBase)));for(const k in huddleAngles)delete huddleAngles[k];state.fallenOut=true;state.outElapsed=0;state.position='Fallen Out';result='Flight falls out.';
@@ -325,7 +373,7 @@ function execute(){
   state.salute=c==='present arms';result='Arms command.';
  }else if(c==='rear 2/3'){
   if(!halted||!attention||state.formation!=='column'||state.ccRear)return fail('Rear 2/3 requires halted column and unused marching post.');
-  state.ccRear=true;const q=((Math.round(state.flightAngle/90)%4)+4)%4;state.ccPost=state.baseLayout==='line'?(q===1?[0,0]:[3,3]):[3,0];state.ccAngle=state.flightAngle;result='Commander changes post.';
+  state.ccRear=true;const q=((Math.round(state.flightAngle/90)%4)+4)%4;state.ccPost=offsetSlot(state.baseLayout==='line'?(q===1?[0,0]:[3,3]):[3,0]);state.ccAngle=state.flightAngle;result='Commander changes post.';
  }else return fail('Unrecognized or unsupported command.');
  const token=++generation;busy=animate;
   if(facingSteps)runFacing(token,facingSteps,after);
@@ -336,8 +384,8 @@ $('rotateView').addEventListener('click',()=>{if(returningView)return;$('formati
 
 
 $("reset").addEventListener("click",()=>{
-  generation++;busy=false;resetMarch();drift={};state.fallenOut=false;state.outElapsed=0;state.salute=false;state.guidonMotion=null;autoMarchView=false;returningView=false;
-  state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.ccPost=null;
+  generation++;busy=false;assembly=null;resetMarch();drift={};state.fallenOut=false;state.outElapsed=0;state.salute=false;state.guidonMotion=null;autoMarchView=false;returningView=false;
+  state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.ccPost=null;state.formationOffset=[0,0];
   state.position="Attention";
   state.direction="Front";
   state.movement="Halted";

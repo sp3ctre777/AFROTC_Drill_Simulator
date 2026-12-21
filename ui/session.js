@@ -9,7 +9,7 @@
  function capture(){return {version:1,state:JSON.parse(JSON.stringify(state)),motion:JSON.parse(JSON.stringify(motion)),drift:JSON.parse(JSON.stringify(drift)),scattered:JSON.parse(JSON.stringify(scattered)),huddleAngles:{...huddleAngles},log:[...$('log').children].slice(0,200).map(x=>x.textContent.slice(0,400))};}
  function save(){if(awaiting||open||busy||motion.pending||state.guidonMotion)return false;return store.write(capture());}
  function restore(s){
-   generation++;busy=false;Object.assign(state,{outElapsed:0},s.state);Object.assign(motion,s.motion);drift=s.drift;
+   generation++;busy=false;Object.assign(state,{outElapsed:0,formationOffset:[0,0]},s.state);Object.assign(motion,s.motion);drift=s.drift;
    Object.assign(scattered,s.scattered);for(const k in huddleAngles)delete huddleAngles[k];Object.assign(huddleAngles,s.huddleAngles);
    resetPose=true;render();Object.assign(motion,s.motion);paintWorld();resetPose=false;
    $('log').replaceChildren(...s.log.map(t=>{const n=document.createElement('div');n.textContent=t;return n;}));

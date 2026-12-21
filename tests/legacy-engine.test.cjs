@@ -12,3 +12,30 @@ test('legacy command validation and forward / mark time state',()=>{const h=harn
 test('legacy geometry has fixed roster and guide first face sequence',()=>{const h=harness();assert.equal(h.run('people.length'),10);assert.equal(h.run("guidonFacingPlan('line',0,90)[0].phase"),'Face with the flight');assert.equal(h.run("guidonFacingPlan('line',0,90).at(-1).angle"),90);});
 test('bounded detail drift and cover clears applicable errors',()=>{const h=harness();h.run("motion.points.d1={x:1,y:1,angle:0};motion.points.guidon={x:1,y:1,angle:0};introduceDrift('d1',1,1);introduceDrift('guidon',1,1)");assert.equal(h.run('drift.d1[0]'),.07);assert.equal(h.run('motion.points.guidon.x'),1);h.run("state.formation='column'");assert.match(h.command('COVER'),/OK/);assert.equal(h.run('Object.keys(drift).length'),0);});
 test('march motion and flank queue preserve phase timing',()=>{const h=harness();h.command('Forward, MARCH');h.run('advanceMarchClock(500)');assert.equal(h.run('motion.clock'),500);assert.equal(h.run('motion.origin.y'),-.6);assert.match(h.command('Right Flank, MARCH'),/OK/);assert.equal(h.run('motion.pending.foot'),'right');assert.equal(h.run('motion.pending.at'),1500);});
+
+test('line assembly holds the actual CC anchor and stages GB before other personnel',()=>{
+ const h=harness();h.run("state.fallenOut=true;state.position='Fallen Out';state.ccPost=[1.6,.1];motion.points={guidon:{x:3.1,y:0,angle:90},e1l:{x:0,y:0,angle:90}}");
+ assert.match(h.command('Flight, in three elements, line formation, FALL IN'),/OK/);
+ assert.equal(h.run('assembly.index'),0);
+ assert.equal(h.run('assembly.poses.guidon.slot[0]'),3.1);
+ assert.equal(h.run('assembly.poses.e1l.slot[0]'),0);
+ assert.equal(h.run('busy'),true);
+ assert.match(h.command('Right, FACE'),/Premature/);
+ h.run('advanceAssembly(1899)');assert.equal(h.run('assembly.index'),0);
+ h.run('advanceAssembly(1)');assert.equal(h.run('assembly.index'),1);
+ assert.ok(Math.abs(h.run('assembly.poses.e1l.slot[0]')-2.1)<1e-9);
+ for(let i=0;i<3;i++)h.run('advanceAssembly(1900)');
+ assert.equal(h.run('assembly'),null);assert.equal(h.run('busy'),false);assert.equal(h.run('state.fallenOut'),false);
+ assert.equal(h.run('liveSlot("cc")[0]'),1.6);assert.equal(h.run('liveSlot("guidon")[0]'),3.1);
+});
+test('line assembly rejects CC positions that cannot fit the prototype pad',()=>{
+ const h=harness();h.run("state.fallenOut=true;state.ccPost=[0,2]");
+ assert.match(h.command('Flight, in three elements, line formation, FALL IN'),/Insufficient space/);
+ assert.equal(h.run('assembly'),null);assert.equal(h.run('state.fallenOut'),true);
+});
+test('direct column prototype also establishes guide before other personnel',()=>{
+ const h=harness();h.command('Flight, in three elements, column formation, FALL IN');
+ assert.equal(h.run('assembly.phase'),'Guide taking post');assert.equal(h.run('state.formation'),'line');
+ for(let i=0;i<4;i++)h.run('advanceAssembly(1900)');
+ assert.equal(h.run('state.formation'),'column');assert.equal(h.run('assembly'),null);
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## V4.0 Alpha 2 — work in progress (not deployed)
+- Guide-first staged assembly; then first element leader, remaining leaders and flight.
+- Line formation references the current CC position on the prototype pad; unsuitable anchors are rejected.
+- Preserved Alpha 1 save compatibility and blocked commands during assembly.
+- Exact spacing, automatic dress/ready-front, collision-free paths and applicable Det 330 procedures are still unverified.
+
 ## V4.0 Alpha 1 — internal development (not deployed)
 ### Architecture
 - Preserved V3.67 as an unchanged standalone archive.

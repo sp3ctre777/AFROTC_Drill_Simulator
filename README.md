@@ -5,7 +5,11 @@ Interactive AFROTC drill training simulator
 
 **Website:** [Launch the current simulator](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/)
 
-## V4.0 Alpha 1 — development branch only
+## V4.0 Alpha 2 — work in progress, development branch only
+
+See [Alpha 2 progress and verification gates](docs/ALPHA2.md). Alpha 1 remains the preserved development baseline.
+
+### Alpha 1 foundation
 
 This branch contains the architectural foundation, not a public beta or DAF-certified simulator. The live website continues to serve the main branch. See [architecture and verification gates](docs/ALPHA1.md), [changelog](CHANGELOG.md), and the [command registry](data/commands.js). Run regression tests with `node --test tests/*.test.cjs`.
 
