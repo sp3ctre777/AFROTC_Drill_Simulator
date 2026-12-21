@@ -8,7 +8,7 @@ function harness(){
  const run=code=>vm.runInContext(code,context);
  return {run,command(raw){nodes.commandInput.value=raw;run('execute()');return context.lastLog;},nodes};
 }
-test('legacy command validation and forward / mark time state',()=>{const h=harness();assert.match(h.command('Right Flank, MARCH'),/ERROR/);assert.match(h.nodes.feedback.textContent,/Flank requires/);assert.match(h.command('Forward, MARCH'),/OK/);assert.equal(h.run('state.movement'),'Marching');assert.match(h.command('Right, FACE'),/ERROR/);assert.match(h.command('Mark Time, MARCH'),/OK/);assert.equal(h.run('state.movement'),'Mark Time');});
+test('legacy command validation and forward / mark time state',()=>{const h=harness();assert.match(h.command('Right Flank, MARCH'),/ERROR/);assert.match(h.nodes.feedback.textContent,/Flank requires/);assert.match(h.command('Forward, MARCH'),/OK/);assert.equal(h.run('state.movement'),'Marching');assert.match(h.command('Right, FACE'),/ERROR/);assert.match(h.command('Mark Time, MARCH'),/OK/);h.run('advanceMarchClock(1500)');assert.equal(h.run('state.movement'),'Mark Time');});
 test('legacy geometry has fixed roster and guide first face sequence',()=>{const h=harness();assert.equal(h.run('people.length'),10);assert.equal(h.run("guidonFacingPlan('line',0,90)[0].phase"),'Face with the flight');assert.equal(h.run("guidonFacingPlan('line',0,90).at(-1).angle"),90);});
 test('bounded detail drift and cover clears applicable errors',()=>{const h=harness();h.run("motion.points.d1={x:1,y:1,angle:0};motion.points.guidon={x:1,y:1,angle:0};introduceDrift('d1',1,1);introduceDrift('guidon',1,1)");assert.equal(h.run('drift.d1[0]'),.07);assert.equal(h.run('motion.points.guidon.x'),1);h.run("state.formation='column'");assert.match(h.command('COVER'),/OK/);assert.equal(h.run('Object.keys(drift).length'),0);});
 test('march motion and flank queue preserve phase timing',()=>{const h=harness();h.command('Forward, MARCH');h.run('advanceMarchClock(500)');assert.equal(h.run('motion.clock'),500);assert.equal(h.run('motion.origin.y'),-.6);assert.match(h.command('Right Flank, MARCH'),/OK/);assert.equal(h.run('motion.pending.foot'),'right');assert.equal(h.run('motion.pending.at'),1500);});
@@ -38,4 +38,28 @@ test('direct column prototype also establishes guide before other personnel',()=
  assert.equal(h.run('assembly.phase'),'Guide taking post');assert.equal(h.run('state.formation'),'line');
  for(let i=0;i<4;i++)h.run('advanceAssembly(1900)');
  assert.equal(h.run('state.formation'),'column');assert.equal(h.run('assembly'),null);
+});
+
+test('mark time advances one final full step, then closes before marking in place',()=>{
+ const h=harness();h.command('Forward, MARCH');h.run('advanceMarchClock(500)');h.run('window.AlphaInput={executionClock:motion.clock}');
+ const y=h.run('motion.origin.y');h.command('Mark Time, MARCH');h.run('advanceMarchClock(500)');
+ assert.ok(Math.abs(h.run('motion.origin.y')-y+.6)<1e-9);assert.equal(h.run('motion.pending.phase'),'closure');
+ const end=h.run('motion.origin.y');h.run('advanceMarchClock(500)');assert.equal(h.run('state.movement'),'Mark Time');assert.equal(h.run('motion.origin.y'),end);
+ h.run('advanceMarchClock(1000)');assert.equal(h.run('motion.origin.y'),end);
+});
+test('resume from mark time waits one step in place before forward translation',()=>{
+ const h=harness();h.command('Mark Time, MARCH');h.run('window.AlphaInput={executionClock:motion.clock}');
+ h.command('Forward, MARCH');h.run('advanceMarchClock(250)');assert.equal(h.run('state.movement'),'Mark Time');assert.equal(h.run('motion.origin.y'),0);
+ h.run('advanceMarchClock(250)');assert.equal(h.run('state.movement'),'Marching');assert.equal(h.run('motion.origin.y'),0);
+ h.run('advanceMarchClock(500)');assert.equal(h.run('motion.origin.y'),-.6);
+});
+test('halt accepts either foot, advances one full final step and closes without translation',()=>{
+ for(const strike of [0,500]){
+  const h=harness();h.command('Forward, MARCH');h.run('advanceMarchClock('+strike+')');
+  h.run('window.AlphaInput={executionClock:motion.clock};finishMarchHalt=()=>{state.movement="Halted";busy=false}');
+  const y=h.run('motion.origin.y');h.command('Flight, HALT');h.run('advanceMarchClock(500)');
+  assert.ok(Math.abs(h.run('motion.origin.y')-y+.6)<1e-9);assert.equal(h.run('motion.pending.phase'),'closure');
+  const end=h.run('motion.origin.y');h.run('advanceMarchClock(500)');
+  assert.equal(h.run('state.movement'),'Halted');assert.equal(h.run('motion.origin.y'),end);
+ }
 });

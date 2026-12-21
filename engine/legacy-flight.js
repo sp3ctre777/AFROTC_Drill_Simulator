@@ -187,7 +187,7 @@ function occasionalDrift(chance){
  introduceDrift(id,(Math.random()-.5)*.065,(Math.random()-.5)*.065);
 }
 function marchAdvance(dt){
- if(state.movement!=='Marching')return;
+ if(state.movement!=='Marching'||motion.pending?.phase==='closure')return;
  const distance=dt*STEP_DISTANCE/STEP_MS,[dx,dy]=vec(state.flightAngle);
  motion.origin.x+=dx*distance;motion.origin.y+=dy*distance;
  for(const p of Object.values(motion.points)){const [x,y]=vec(p.angle);p.x+=x*distance;p.y+=y*distance;}
@@ -214,13 +214,20 @@ function paintWorld(){
  const readout=$('marchCadence');
  if(readout){
   const foot=advancing()?marchFoot().toUpperCase():'—',p=motion.pending;
-  const label=advancing()?'120 SPM · '+foot+(p?.kind==='flank'?' · '+({waiting:'QUEUED',step:'FORWARD STEP',pivot:'PIVOT',resume:'STEP OFF'}[p.phase]||''):''):'';
+  const label=advancing()?'120 SPM · '+foot+(p?' · '+({waiting:'QUEUED',step:'FORWARD STEP',pivot:'PIVOT',resume:'STEP OFF','final-step':'FINAL STEP',closure:'CLOSE FEET','in-place-step':'STEP IN PLACE'}[p.phase]||''):''):'';
   if(readout.textContent!==label)readout.textContent=label;
  }
 }
 function resetMarch(){
  motion.origin.x=0;motion.origin.y=0;motion.clock=0;motion.pending=null;motion.points={};
  state.guidonHold=null;
+}
+// Execution occurs at the adapter's accepted cadence instant. Direct legacy
+// callers queue to the next applicable strike instead of guessing a foot.
+function queueTransition(kind,token){
+ const foot=kind==='resume'?'left':null;
+ const at=window.AlphaInput?.executionClock??nextStrike(motion.clock,foot);
+ motion.pending={kind,token,phase:'waiting',at};
 }
 function queueFlank(delta,token){
  const foot=delta>0?'right':'left';
@@ -243,8 +250,22 @@ async function finishMarchHalt(token){
 }
 function processMarchEvent(p){
  if(p.token!==generation){motion.pending=null;return;}
- if(p.kind==='halt'){
-  motion.pending=null;finishMarchHalt(p.token);return;
+ if(['halt','mark-time','resume'].includes(p.kind)){
+  if(p.phase==='waiting'){
+   p.phase=p.kind==='resume'?'in-place-step':'final-step';p.at+=STEP_MS;return;
+  }
+  if(p.kind==='resume'){
+   // The next left step advances normally after one additional step in place.
+   motion.pending=null;state.movement='Marching';busy=false;render();say('Flight resumes forward marching.');return;
+  }
+  if(p.phase==='final-step'){
+   // Bring the trailing foot alongside without another forward translation.
+   p.phase='closure';p.at+=STEP_MS;return;
+  }
+  motion.pending=null;
+  if(p.kind==='halt')finishMarchHalt(p.token);
+  else{state.movement='Mark Time';busy=false;render();say('Flight marking time.');}
+  return;
  }
  if(p.phase==='waiting'){
   // Execution command lands on the correct heel strike; one more step follows.
@@ -344,8 +365,12 @@ function execute(){
   result='Facing command accepted.';
  }else if(c==='forward march'||c==='mark time march'){
   if(!attention||state.movement===(c==='forward march'?'Marching':'Mark Time'))return fail('Invalid marching state.');
-  if(c==='forward march'&&state.movement==='Mark Time'&&marchFoot()!=='left')return fail('Forward, MARCH from Mark Time requires left foot.');
-  if(halted)motion.clock=0;
+  if(!halted){
+   if(c==='forward march'&&window.AlphaInput?.executionClock!=null&&marchFoot()!=='left')return fail('Forward, MARCH from Mark Time requires left foot.');
+   busy=true;const token=++generation;queueTransition(c==='forward march'?'resume':'mark-time',token);
+   addLog(raw,'OK: Cadence transition accepted.');$('commandInput').value='';say('Cadence transition in progress.');focusCommandInput();return;
+  }
+  motion.clock=0;
   state.movement=c==='forward march'?'Marching':'Mark Time';state.ccAngle=state.flightAngle;animate=false;
   if(c==='forward march'&&halted)cameraTo(-state.flightAngle);
   result=state.movement;
@@ -357,7 +382,7 @@ function execute(){
  }else if(c==='flight halt'){
   if(halted)return fail('Flight already halted.');
   busy=true;const token=++generation;
-  motion.pending={kind:'halt',token,at:nextStrike(motion.clock)+STEP_MS};
+  queueTransition('halt',token);
   result='Halt issued.';addLog(raw,'OK: '+result);$('commandInput').value='';$('feedback').textContent='Command recorded.';focusCommandInput();return;
  }else if(c==='cover'){
   if(!halted||!attention||state.formation!=='column')return fail('COVER requires halted column at Attention.');

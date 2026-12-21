@@ -4,6 +4,8 @@
 - Guide-first staged assembly; then first element leader, remaining leaders and flight.
 - Line formation references the current CC position on the prototype pad; unsuitable anchors are rejected.
 - Preserved Alpha 1 save compatibility and blocked commands during assembly.
+- Halt and mark-time transitions now model the last forward step and non-translating closure; resuming forward from mark time includes the additional in-place count.
+- 20 regression tests pass; live animation and device testing outstanding.
 - Exact spacing, automatic dress/ready-front, collision-free paths and applicable Det 330 procedures are still unverified.
 
 ## V4.0 Alpha 1 — internal development (not deployed)
