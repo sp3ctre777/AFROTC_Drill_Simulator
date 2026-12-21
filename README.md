@@ -5,7 +5,21 @@ Interactive AFROTC drill training simulator
 
 **Website:** [Launch the current simulator](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/)
 
+## V4.0 Alpha 1 — development branch only
+
+This branch contains the architectural foundation, not a public beta or DAF-certified simulator. The live website continues to serve the main branch. See [architecture and verification gates](docs/ALPHA1.md), [changelog](CHANGELOG.md), and the [command registry](data/commands.js). Run regression tests with `node --test tests/*.test.cjs`.
+
+V3.67 is preserved verbatim in [versions/v3.67.html](versions/v3.67.html) and on main. Golden V3.37 and all earlier archives remain unchanged.
+
 ## Version history — newest first
+
+### V3.60–3.67 — public prototype baseline
+- V3.60–3.63: expanded viewport, independent HUD and edge-mounted drawers, GB grid minimap.
+- V3.64–3.65: sequential guide facing and relocation refinements.
+- V3.66: world-coordinate marching and flank scheduling.
+- V3.67: mobile HUD, touch controls, reference and training layouts.
+- Procedural and physical device validation remain pending.
+
 
 Major releases retain a playable HTML snapshot. Minor fixes are grouped under their release milestone. Archived builds are not overwritten; unreleased work is not listed as shipped.
 
