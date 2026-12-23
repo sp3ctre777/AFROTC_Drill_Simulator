@@ -5,15 +5,23 @@ Interactive AFROTC drill training simulator
 
 **Website:** [Launch the current simulator](https://sp3ctre777.github.io/AFROTC_Drill_Simulator/)
 
-## V4.0 Alpha 2 — work in progress, development branch only
+## V4.0 Alpha 2 — training prototype
 
 See [Alpha 2 progress and verification gates](docs/ALPHA2.md). Alpha 1 remains the preserved development baseline.
 
+### Drill Guide
+
+- Fundamentals, Personnel, Formations and Commands with section indexes.
+- DCID terminology and all four fixed ten-person formation diagrams with transparent pixel art.
+- Searchable 22-command reference, text-only facing hover, and in-guide practice questions. Dress Right, DRESS is deferred from the guide.
+- Uses DAFPAM 34-1203 (13 September 2022) as the instructional reference; combined GB/Guide, DC and inverted posts are explicitly simulator conventions.
+- Existing Obsidian Blueprint header, Phantom navigation and simulator styling remain; guide styling is isolated from the simulator.
+
 ### Alpha 1 foundation
 
-This branch contains the architectural foundation, not a public beta or DAF-certified simulator. The live website continues to serve the main branch. See [architecture and verification gates](docs/ALPHA1.md), [changelog](CHANGELOG.md), and the [command registry](data/commands.js). Run regression tests with `node --test tests/*.test.cjs`.
+The Alpha 1 architecture remains the foundation of Alpha 2. This is a training prototype, not a public beta or DAF-certified simulator. See [architecture and verification gates](docs/ALPHA1.md), [changelog](CHANGELOG.md), and the [command registry](data/commands.js). Run regression tests with `node --test tests/*.test.cjs`.
 
-V3.67 is preserved verbatim in [versions/v3.67.html](versions/v3.67.html) and on main. Golden V3.37 and all earlier archives remain unchanged.
+V3.67 is preserved verbatim in [versions/v3.67.html](versions/v3.67.html) and in the prior main commit history. Golden V3.37 and all earlier archives remain unchanged.
 
 ## Version history — newest first
 

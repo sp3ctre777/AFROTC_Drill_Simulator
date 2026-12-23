@@ -1,11 +1,12 @@
 # Changelog
 
-## V4.0 Alpha 2 — work in progress (not deployed)
+## V4.0 Alpha 2 — training prototype
 - Guide-first staged assembly; then first element leader, remaining leaders and flight.
 - Line formation references the current CC position on the prototype pad; unsuitable anchors are rejected.
 - Preserved Alpha 1 save compatibility and blocked commands during assembly.
 - Halt and mark-time transitions now model the last forward step and non-translating closure; resuming forward from mark time includes the additional in-place count.
-- 20 regression tests pass; live animation and device testing outstanding.
+- Integrated approved Drill Guide with isolated styles, four sections, text-only hover explanations, transparent personnel sprites and searchable practice cards.
+- Existing 20 simulator regression tests pass; desktop browser smoke tests cover guide navigation, search, practice, and simulator recovery. Physical mobile/device testing and full animation validation remain outstanding.
 - Exact spacing, automatic dress/ready-front, collision-free paths and applicable Det 330 procedures are still unverified.
 
 ## V4.0 Alpha 1 — internal development (not deployed)
@@ -27,4 +28,4 @@
 - Five approved movements remain unimplemented; live visual parity and mobile/DAF testing outstanding.
 
 ## V3.67 — responsive simulator HUD
-- Current public baseline, untouched. See README historical changelog.
+- Previous public baseline, preserved as an archive and in Git history. See README historical changelog.

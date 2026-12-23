@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AFROTC Drill Simulator · V4.0 Alpha 2 WIP</title>
-<link rel="stylesheet" href="styles/layer-01.css"></head>
+<title>AFROTC Drill Simulator · V4.0 Alpha 2</title>
+<link rel="stylesheet" href="styles/layer-01.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700&family=Lexend:wght@500;600&display=swap"></head>
 <body>
 <section id="homeView" class="app-view home-screen">
 <canvas id="menuScene" width="1672" height="941" aria-hidden="true"></canvas><div class="menu-shade"></div>
 <div class="menu-content"><div class="menu-brand">AIR FORCE ROTC<br>DETACHMENT 330</div><h1>AFROTC<br>DRILL</h1><p class="menu-subtitle">DRILL SIMULATOR</p>
 <nav class="menu-nav" aria-label="Main menu"><div class="shell"><button class="active" data-view="simulator" aria-label="Start Simulator"><span class="num" aria-hidden="true">01</span><span>START SIMULATOR</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-view="guide" aria-label="Drill Guide"><span class="num" aria-hidden="true">02</span><span>DRILL GUIDE</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="settings" aria-label="Settings"><span class="num" aria-hidden="true">03</span><span>SETTINGS</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="history" aria-label="Version History"><span class="num" aria-hidden="true">04</span><span>VERSION HISTORY</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button data-menu-dialog="about" aria-label="About"><span class="num" aria-hidden="true">05</span><span>ABOUT</span><span class="arrow" aria-hidden="true">›</span></button></div><div class="shell"><button id="submitFeedback" type="button" aria-label="Submit Feedback (opens in a new tab)"><span class="num" aria-hidden="true">06</span><span>SUBMIT FEEDBACK</span><span class="arrow" aria-hidden="true">↗</span></button></div></nav></div>
-<div class="menu-footer"><div>Designed &amp; Developed by<strong>Galia, Emmanuel III</strong></div><div>OLD LINE, STRONG LINE<br>V4.0 ALPHA 1</div></div>
+<div class="menu-footer"><div>Designed &amp; Developed by<strong>Galia, Emmanuel III</strong></div><div>OLD LINE, STRONG LINE<br>V4.0 ALPHA 2</div></div>
 <dialog id="menuDialog"><h2 id="menuDialogTitle"></h2><div id="menuDialogBody"></div><button id="menuClose">Close</button></dialog>
 </section>
 
@@ -23,7 +23,7 @@
     </div>
   </nav>
 
-<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.67<strong>FLIGHT SIMULATION</strong></div></header>
+<header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">V4.0 ALPHA 2<strong>FLIGHT SIMULATION</strong></div></header>
 <main>
 <section class="panel">
   <h2>Flight formation · Top view</h2>
@@ -99,86 +99,7 @@
       <button class="secondary" data-view="guide">Guide</button>
     </div>
   </nav>
-  <header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">VERSION 3.67<strong>DRILL GUIDE</strong></div></header><div class="guide-wrap">
-    <header class="guide-header">
-      <p class="eyebrow">REFERENCE LIBRARY</p>
-      <h1>Drill Guide</h1>
-      <p>Study the concepts and commands currently represented in this prototype.</p>
-    </header>
-
-    <div class="guide-notice">
-      <strong>Accuracy note:</strong> This guide describes provisional Alpha 2 prototype behavior. No command is certified; see the repository DAF verification matrix. It does not claim to reproduce every procedure in DAFPAM 34-1203. Formation positions and local practices that have not been verified are marked for confirmation.
-    </div>
-
-    <nav class="guide-tabs" aria-label="Guide sections">
-      <button class="guide-tab active" data-guide="formations"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Formations</span></button>
-      <button class="guide-tab" data-guide="commands"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span>Commands</span></button>
-      <button class="guide-tab" data-guide="structure"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v16M3 4h5l4 2 4-2h5v15h-5l-4 2-4-2H3z"/></svg><span>Command Structure</span></button>
-      <button class="guide-tab" data-guide="personnel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5v2"/></svg><span>Personnel</span></button>
-    </nav>
-
-    <section class="guide-section" id="guide-formations">
-      <h2>Two Flight Formations</h2>
-      <p>The simulator currently supports Line Formation as the starting formation and Column Formation for marching. Both use the same 10-person roster.</p>
-      <div class="formation-reference-grid">
-        <article class="formation-reference-card">
-          <h3>1. Line Formation</h3><span class="status-tag primary-tag">Default starting formation</span>
-          <div class="mini-formation line-mini" aria-label="line formation"></div>
-          
-        </article>
-        <article class="formation-reference-card">
-          <h3>2. Column Formation</h3><span class="status-tag primary-tag">Marching formation</span>
-          <div class="mini-formation column-mini" aria-label="column formation"></div>
-          
-        </article>
-      </div>
-      <p class="guide-caution">The simulator uses a fixed three-element, 10-person roster. Validate local positioning and execution details with the applicable drill reference and Detachment 330.</p>
-    </section>
-    <section class="guide-section" id="guide-commands" hidden>
-      <h2>Drill Commands</h2>
-      <p>These are the commands supported by the current simulator. The descriptions below summarize the prototype's modeled response, not a complete official execution procedure.</p>
-      <div class="command-guide-list">
-        <article><details><summary><span class="category">Attention and Rest</span><strong>Flight, ATTENTION</strong></summary><div class="tac-explanation"><p>The prototype sets the flight's position to Attention and movement to Halted.</p><button data-practice="Flight, ATTENTION">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Salutes</span><strong>Present, ARMS</strong></summary><div class="tac-explanation"><p>Commander salutes first, then the flight. Guidon bearer remains unchanged.</p><button data-practice="Present, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Salutes</span><strong>Order, ARMS</strong></summary><div class="tac-explanation"><p>Commander lowers salute first, then the flight.</p><button data-practice="Order, ARMS">Practice</button></div></details></article><article><details><summary><span class="category">Attention and Rest</span><strong>Parade, REST</strong></summary><div class="tac-explanation"><p>When halted, flight members step left and place hands behind their backs; CC remains at Attention and GB retains the guidon.</p><button data-practice="Parade, REST">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Attention and Rest</span><strong>AT EASE</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to At Ease when halted.</p><button data-practice="AT EASE">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Attention and Rest</span><strong>REST</strong></summary><div class="tac-explanation"><p>The prototype changes the flight's position to Rest when halted.</p><button data-practice="REST">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Facing Movements</span><strong>Right, FACE</strong></summary><div class="tac-explanation"><p>The flight turns right in place. From normal line, GB turns right with the flight, turns right again, marches to the third element leader's column post, halts, and turns left. The other formations use the same post rules.</p><button data-practice="Right, FACE">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Facing Movements</span><strong>Left, FACE</strong></summary><div class="tac-explanation"><p>The flight turns left in place. When returning to normal line, GB marches back to the post beside the first element leader, facing the direction of travel. The camera waits until GB finishes.</p><button data-practice="Left, FACE">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Facing Movements</span><strong>About, FACE</strong></summary><div class="tac-explanation"><p>The flight makes a clockwise 180-degree turn. GB turns with the flight, moves to the proper post if needed, and finishes aligned with the flight.</p><button data-practice="About, FACE">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Commander Positioning</span><strong>Rear 2/3</strong></summary><div class="tac-explanation"><p>Move CC to the marching post from a halted column.</p><button data-practice="Rear 2/3">Practice</button></div></details></article><article><details><summary><span class="category">Marching Movements</span><strong>Forward, MARCH</strong></summary><div class="tac-explanation"><p>Starts marching at Attention, with 120 steps per minute and world-coordinate movement. Rotate View manually aligns the camera.</p><button data-practice="Forward, MARCH">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Marching Movements</span><strong>Right Flank, MARCH</strong></summary><div class="tac-explanation"><p>While marching, execute on the right heel strike, advance one step on the left, then pivot right and step off with the right. The flight keeps its relative spacing and continues marching.</p><button data-practice="Right Flank, MARCH">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Marching Movements</span><strong>Left Flank, MARCH</strong></summary><div class="tac-explanation"><p>While marching, execute on the left heel strike, advance one step on the right, then pivot left and step off with the left. The flight keeps its relative spacing and continues marching.</p><button data-practice="Left Flank, MARCH">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Halt</span><strong>Flight, HALT</strong></summary><div class="tac-explanation"><p>Stops marching with a finishing foot animation and retains the column view.</p><button data-practice="Flight, HALT">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Formation</span><strong>Flight, in three elements, line formation, FALL IN</strong></summary><div class="tac-explanation"><p>Walk to assigned positions and assume Attention.</p><button data-practice="Flight, in three elements, line formation, FALL IN">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Formation</span><strong>Flight, in three elements, column formation, FALL IN</strong></summary><div class="tac-explanation"><p>Walk to assigned positions and assume Attention.</p><button data-practice="Flight, in three elements, column formation, FALL IN">Practice</button></div></details></article>
-        <article><details><summary><span class="category">Formation</span><strong>FALL OUT</strong></summary><div class="tac-explanation"><p>In this simulator, halted personnel leave formation while the commander remains. Use a FALL IN command to reform.</p><button data-practice="FALL OUT">Practice</button></div></details></article>
-      </div>
-      <p class="guide-caution">The simulator animates marching steps, arm swing, halt, facing, salutes and repositioning. These are simplified visualizations, not a complete model of official footwork or cadence.</p>
-    </section>
-
-    <section class="guide-section" id="guide-structure" hidden>
-      <h2>Command Structure</h2>
-      <article class="guide-card">
-        <h3>Preparatory command and command of execution</h3>
-        <p>Many drill commands use a preparatory command to identify the movement and a command of execution to signal when to perform it. The uploaded simulator file lists command examples but does not explain the full rules for delivery, timing, or vocal execution.</p>
-        <p><strong>Example shown in the prototype:</strong> “Right, FACE.” The command text is listed as an example; consult the official drill reference for authoritative delivery and execution requirements.</p>
-        <span class="status-tag">Detailed procedures require source verification</span>
-      </article>
-    </section>
-
-    <section class="guide-section" id="guide-personnel" hidden>
-      <h2>Personnel and Positions</h2>
-      <div class="guide-grid">
-        <article class="guide-card"><div class="tac-role cc"><i class="tac-art" aria-hidden="true"></i><b>CC</b><span>Flight Commander</span></div><p>CC faces the flight at initial fall-in and can move to the rear two-thirds marching post in a halted column.</p></article>
-        <article class="guide-card"><h3>Guide</h3><p>No separate Guide marker is modeled. GB represents the Guidon Bearer; official distinctions require reference verification.</p></article>
-        <article class="guide-card"><div class="tac-role gb"><i class="tac-art" aria-hidden="true"></i><b>GB</b><span>Guidon Bearer</span></div><p>GB carries a gold guidon on the right, holds the third element leader's post in column and both inverted formations, and returns to the first element leader's post in normal line. Facing and marching phases are separate. The sequence follows the <a href="https://afrotc.asu.edu/sites/g/files/litvpz561/files/det_025_training_manual_1.2.pdf#page=47" target="_blank" rel="noopener">Det 025 Training Manual, p. 47</a>; confirm Det 330's local procedure.</p></article>
-        <article class="guide-card"><div class="tac-role el"><i class="tac-art" aria-hidden="true"></i><b>EL</b><span>Element Leaders</span></div><p>The first person marker in each of the three displayed elements is visually distinguished as that element's leader. Exact official positions and duties need source verification.</p></article>
-        <article class="guide-card"><div class="tac-role dc"><i class="tac-art" aria-hidden="true"></i><b>DC</b><span>Deputy Flight Commander</span></div><p>DC occupies the designated deputy position in the simulator’s line and column layouts.</p></article><article class="guide-card"><div class="tac-role dt"><i class="tac-art" aria-hidden="true"></i><b>DT</b><span>Flight Members</span></div><p>Other personnel are represented as individual markers within each element. Their precise placement and spacing are illustrative in this prototype.</p></article>
-        <article class="guide-card"><h3>Flight Sergeant</h3><p>Not separately represented in the uploaded simulator layout. Its post and responsibilities should be added only after checking the authoritative reference.</p><span class="status-tag">Reference verification needed</span></article>
-      </div>
-    </section>
-    <footer class="guide-footer">Training aid in development. Verify procedures with DAFPAM 34-1203 and applicable Detachment 330 instruction before treating this guide as authoritative.</footer>
-  </div>
+  <header class="tactical359"><div><h1>AFROTC Drill Simulator</h1><div class="sub">DRILL TRAINING SYSTEM</div></div><div class="meta">V4.0 ALPHA 2<strong>DRILL GUIDE</strong></div></header><div id="alpha2Guide"></div>
 </section>
 
 <link rel="stylesheet" href="styles/layer-03.css">

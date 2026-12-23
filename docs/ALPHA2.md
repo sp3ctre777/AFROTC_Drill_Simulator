@@ -1,6 +1,6 @@
-# V4.0 Alpha 2 — drill mechanics work in progress
+# V4.0 Alpha 2 — training prototype
 
-Development branch only. Alpha 1 and V3.67 are preserved.
+Alpha 1 and V3.67 are preserved. Alpha 2 remains an uncertified training prototype.
 
 ## Assembly increment
 
@@ -27,3 +27,9 @@ This models translation and command-state timing, not certified body/foot animat
 Run `node --test tests/*.test.cjs`. Alpha 1 baseline passed 14/14; the assembly increment adds three tests for staged ordering, rejected placement and column prototype; the cadence increment adds three tests for forward-to-mark-time, mark-time-to-forward, and either-foot halt. All 20 tests pass. Browser/mobile verification remains blocked in this environment (Chromium launcher present, binary missing). Test harness mocks rendering, so visual and device parity are not established.
 
 Next: full role-specific alignment, rear/column marching, physical layout validation, browser/mobile tests. Map routing and artwork integration remain separate milestones.
+
+## Drill Guide integration
+
+Approved revision 8 is integrated into the original guide route. The original tactical header, Phantom navigation, simulator engine and style layers remain. Shadow DOM isolates the guide styles and interactions; Practice remains a reference quiz, not an engine command. The guide references DAFPAM 34-1203 only. Simulator conventions and unresolved posts remain explicitly labelled. Dress Right, DRESS is deferred from the guide, not removed from the existing engine.
+
+Desktop browser smoke tests passed: main menu to guide, four tabs, inverted column display and text-only facing hover, DCID order, combined GB/Guide, 22 searchable command cards, HALT practice feedback, Phantom return to simulator and stable-session recovery. The 20 engine/foundation regression tests passed again. Physical mobile device tests and procedural certification remain outstanding.
