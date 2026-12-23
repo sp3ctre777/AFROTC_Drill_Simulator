@@ -1,6 +1,7 @@
 # Changelog
 
 ## V4.0 Alpha 2 — training prototype
+- Added a direct Drill Guide shortcut to the simulator HUD and a return button using the existing view routing.
 - Guide-first staged assembly; then first element leader, remaining leaders and flight.
 - Line formation references the current CC position on the prototype pad; unsuitable anchors are rejected.
 - Preserved Alpha 1 save compatibility and blocked commands during assembly.

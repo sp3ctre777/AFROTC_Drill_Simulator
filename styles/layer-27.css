@@ -129,3 +129,16 @@ body:has(#simulatorView>main.mobile-fullscreen){overflow:hidden}
  #simulatorView>main.mobile-layout.hud361-immersive>section.panel{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){#simulatorView>main.mobile-layout *{scroll-behavior:auto!important}#simulatorView>main.mobile-layout #hud361rail .drawer-inner{transition:none}}
+
+/* Quick Drill Guide access, using the existing Obsidian Blueprint controls. */
+#simulatorView #hud361tools{flex-wrap:wrap}
+#simulatorView #openDrillGuide{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#b4ddf9;background:#24394d;border-color:#526e84}
+#simulatorView #openDrillGuide svg{width:15px;height:15px;flex:none}
+#guideView>.guide-return-bar{width:calc(100% - 88px);max-width:1100px;margin:12px auto 0}
+#guideView #returnToSimulator{min-height:44px;padding:8px 14px;color:#b4ddf9;background:#101e2d;border:1px solid #526e84;border-radius:0}
+#guideView #returnToSimulator:hover{background:#24394d;border-color:#789bb8}
+@media(max-width:899px), (max-height:550px) and (pointer:coarse){
+ #simulatorView>main.mobile-layout #hud361tools [data-action="reference"]{grid-column:auto}
+ #simulatorView>main.mobile-layout #openDrillGuide{min-height:44px;touch-action:manipulation}
+ #guideView>.guide-return-bar{width:calc(100% - 54px);margin-left:38px}
+}

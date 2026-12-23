@@ -16,6 +16,7 @@ See [Alpha 2 progress and verification gates](docs/ALPHA2.md). Alpha 1 remains t
 - Searchable 22-command reference, text-only facing hover, and in-guide practice questions. Dress Right, DRESS is deferred from the guide.
 - Uses DAFPAM 34-1203 (13 September 2022) as the instructional reference; combined GB/Guide, DC and inverted posts are explicitly simulator conventions.
 - Existing Obsidian Blueprint header, Phantom navigation and simulator styling remain; guide styling is isolated from the simulator.
+- Drill Guide shortcut beside the simulator command controls and a direct Back to simulator button; the active flight remains in memory while the guide is open.
 
 ### Alpha 1 foundation
 
