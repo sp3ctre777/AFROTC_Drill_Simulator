@@ -1,0 +1,100 @@
+/* Alpha 2 consolidated viewport and overlays. Existing artwork and routes stay intact. */
+html,body{background:#080e17;color-scheme:dark;min-height:100%;overscroll-behavior-y:none}
+body{min-height:100dvh}
+[hidden]{display:none!important}
+#homeView .menu-nav{margin-top:12px;gap:5px}
+#homeView .menu-content{padding-bottom:18px}
+#homeView .menu-nav .shell button{padding-block:8px}
+#homeModes{display:grid;gap:4px;width:100%;padding-left:20px}
+#homeModes button{display:block;width:100%;min-height:34px;border:1px solid #526e84;background:#172c3e;color:#dce8f2;font:600 12px Lexend,Arial,sans-serif;text-align:left;padding:6px 12px;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%)}
+#homeModes button:hover,#homeModes button:focus-visible{background:#355570}
+#phantomHUD .ph-handle,#simulatorView #hud361rail .drawer-tab{width:58px;min-width:58px;height:54px;min-height:54px;border:1px solid #789bb8;background:#20384cdb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:#b4ddf9;font:600 8px 'Exo 2',Arial,sans-serif;letter-spacing:.4px;writing-mode:horizontal-tb;transform:none;box-shadow:inset 0 0 0 1px #789bb833}
+#phantomHUD .ph-handle{top:96px;clip-path:polygon(0 0,78% 0,100% 22%,100% 78%,78% 100%,0 100%)}
+#simulatorView #hud361rail .drawer-tab{flex:0 0 58px;clip-path:polygon(22% 0,100% 0,100% 100%,22% 100%,0 78%,0 22%)}
+#phantomHUD .ph-handle svg,#simulatorView #hud361rail .drawer-tab svg{width:24px;height:24px;margin:0}
+#phantomHUD .ph-handle:hover,#simulatorView #hud361rail .drawer-tab:hover,#simulatorView #hud361rail .drawer-tab[aria-expanded=true]{background:#355570;border-color:#b4ddf9}
+#simulatorView>.tactical359{min-height:64px;padding:8px clamp(12px,4vw,56px);gap:12px}
+.header-weather{display:flex;align-items:center;gap:10px;color:#b4ddf9;font-size:11px;border-left:1px solid #40576b;padding-left:12px;min-width:0}
+.header-weather .hud362-title{font:10px 'Exo 2',sans-serif;letter-spacing:.6px;white-space:nowrap}
+.header-weather .hud362-weather{display:flex;gap:12px;align-items:center}
+.header-weather .hud362-temp{font:500 25px 'Exo 2',sans-serif;color:#e0edf5;white-space:nowrap}
+.header-weather .hud362-weather>div:last-child{display:grid;grid-template-columns:auto auto;gap:2px 6px;align-items:center;font-size:10px}
+.header-weather small{font-size:8px;color:#91a9be;white-space:nowrap}
+#simulatorView>main:not([hidden]){position:relative;width:calc(100% - 112px);max-width:none;margin:0 56px;padding:6px 0;grid-template-columns:minmax(0,1fr);gap:0;background:transparent;border:0}
+#simulatorView>main>section.panel{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;background:transparent;border:0;clip-path:none}
+#simulatorView .formation-field{height:clamp(250px,calc(100dvh - 245px),900px);min-height:0;margin:0}
+#simulatorView .simulation-dock{margin:2px 0;padding:6px;min-width:0}
+#simulatorView .simulation-dock .controls{margin:0}
+#simulatorView .feedback{min-height:28px;margin:4px 0 0;padding:4px 8px;background:#101e2d;color:#b4ddf9}
+#simulatorView #hud361tools{display:flex;justify-content:flex-end;gap:5px;margin:0;flex-wrap:wrap}
+#simulatorView #hud361tools button{min-height:36px;border:1px solid #789bb8!important;background:#182d40;color:#b4ddf9;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+#simulatorView #hud361tools button[aria-pressed=true]{border-color:#b4ddf9!important;background:#355570}
+#simulatorView #commandInput{background:#080e17;color:#dce8f2}
+#simulatorView>footer{padding:3px 56px;margin:0;font-size:9px;background:#080e17;color:#91a9be}
+.flight-extras{font-size:11px;color:#91a9be}
+.flight-extras summary{cursor:pointer;padding:4px}
+#simulatorView #hud361rail{position:fixed;right:0;top:76px;bottom:154px;width:min(300px,calc(100% - 58px));display:flex;flex-direction:column;align-items:stretch;gap:6px;pointer-events:none;z-index:18;overflow:visible}
+#simulatorView #hud361rail>.glass{width:112px;align-self:flex-end;margin:0;padding:5px;background:#101e2de8;border:1px solid #526e84;pointer-events:auto;clip-path:none}
+#simulatorView #hud361rail>.glass svg{max-height:85px}
+#simulatorView #hud361rail .drawer{min-height:0;overflow:visible;pointer-events:none;flex:none}
+#simulatorView #hud361rail .drawer.commands{flex:1;min-height:54px}
+#simulatorView #hud361rail .drawer-inner{position:relative;inset:auto;display:flex;align-items:flex-start;transform:none;height:100%;min-height:54px;justify-content:flex-end;gap:0}
+#simulatorView #hud361rail .drawer.closed .drawer-inner{transform:none}
+#simulatorView #hud361rail .drawer-tab{pointer-events:auto}
+#simulatorView #hud361rail .drawer-body{pointer-events:auto;min-width:0;height:auto;display:block;padding:8px;background:#132638e8;border:1px solid #66849d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);clip-path:none;overflow:hidden;font:11px Lexend,Arial,sans-serif}
+#simulatorView #hud361rail .drawer.closed .drawer-body{display:none}
+#simulatorView #hud361rail .flight-line{display:grid;grid-template-columns:14px 1fr auto;gap:4px;padding:2px 0;font-size:10px}
+#simulatorView #hud361rail .flight-line svg{width:14px;height:14px}
+#simulatorView #hud361rail .hud362-title{font:600 10px 'Exo 2',sans-serif;letter-spacing:1px;color:#b4ddf9;margin:0 0 5px;padding:0 0 4px;border-bottom:1px solid #526e84}
+#simulatorView #hud361rail .commands .drawer-body{display:flex;flex-direction:column;height:100%;min-height:0;flex:1}
+#simulatorView #hud361rail .commands.closed .drawer-body{display:none}
+#hudCommandContent{flex:1;min-height:0}
+#simulatorView>main.hud361-immersive #hud361rail{display:none}
+#simulatorView>main:fullscreen,#simulatorView>main.mobile-fullscreen{width:100%;margin:0;padding:8px 58px;overflow:auto}
+#simulatorView>main:fullscreen #hud361rail,#simulatorView>main.mobile-fullscreen #hud361rail{top:8px}
+#guideView .guide-return-bar{margin-top:6px}
+#simulatorView .training356,#simulatorView #cad358{margin-top:8px;margin-bottom:8px}
+@media(max-width:899px), (max-height:550px) and (pointer:coarse){
+ #simulatorView>.tactical359{padding:6px 8px 6px 60px;flex-wrap:wrap;gap:4px}
+ #simulatorView>.tactical359>div:first-child{flex:1 1 48%}
+ .header-weather{order:3;width:100%;padding-left:0;border:0;gap:5px}
+ .header-weather .hud362-title{font-size:9px}.header-weather .hud362-temp{font-size:17px}.header-weather .hud362-weather{gap:7px}
+ #simulatorView>main.mobile-layout:not([hidden]){display:flex;width:100%;margin:0;padding:4px;gap:0}
+ #simulatorView>main.mobile-layout>section.panel{display:flex;gap:4px;width:100%}
+ #simulatorView>main.mobile-layout .formation-field{height:clamp(230px,calc(100dvh - 355px),500px)}
+ #simulatorView>main.mobile-layout #formationCanvas{width:min(78%,calc(100dvh - 385px),420px)}
+ #simulatorView>main.mobile-layout #hud361tools{display:flex;gap:3px;flex-wrap:wrap}
+ #simulatorView>main.mobile-layout #hud361tools button{flex:1 1 25%;min-height:44px}
+ #simulatorView>main.mobile-layout #hud361rail{top:110px;bottom:240px;width:min(290px,calc(100% - 58px));display:flex;gap:4px}
+ #simulatorView>main.mobile-layout #hud361rail>.glass{width:76px;padding:3px}
+ #simulatorView>main.mobile-layout #hud361rail>.glass svg{max-height:52px}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-inner{flex-direction:row;align-items:flex-start}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-tab{height:44px;min-height:44px}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-tab svg{width:18px;height:18px}
+ #simulatorView>main.mobile-layout #hud361rail .drawer-body{padding:5px}
+ #simulatorView>main.mobile-layout #hud361rail .commands .drawer-body{height:100%;overflow:hidden}
+ #simulatorView>main.mobile-layout #hud361rail .drawer.closed .drawer-body{display:none}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line{grid-template-columns:14px 1fr auto;gap:3px}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line span:last-child{grid-column:auto;text-align:right}
+ #simulatorView>footer{padding:2px 8px;font-size:9px}
+}
+@media(max-height:650px){#homeView .menu-nav{gap:3px;margin-top:6px}#homeView h1{font-size:clamp(30px,5vw,56px)}#homeView .menu-subtitle{padding-top:4px;margin:4px 0}#homeView .menu-nav .shell button{padding-block:5px}#homeModes button{min-height:27px;padding-block:3px}}
+@media(max-height:520px) and (orientation:landscape){#simulatorView>main.mobile-layout #hud361rail{top:80px;bottom:10px}#simulatorView>main.mobile-layout .formation-field{height:230px}#simulatorView>main.mobile-layout #formationCanvas{width:205px}}
+/* Match existing selector specificity and keep controls above the fold. */
+#homeView .menu-nav #homeModes button{display:block;width:100%;min-height:34px;border:1px solid #526e84;background:#172c3eea;color:#dce8f2;font:600 12px Lexend,Arial,sans-serif;text-align:left;padding:6px 12px;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%);transform:none}
+#homeView .menu-nav #homeModes button:hover,#homeView .menu-nav #homeModes button:focus-visible{background:#355570;border-color:#b4ddf9}
+#simulatorView .simulation-dock #commandInput{background:#080e17;color:#dce8f2;border:1px solid #526e84}
+#simulatorView .simulation-dock #commandInput::placeholder{color:#91a9be}
+#simulatorView .simulation-dock #feedback{background:#101e2d;color:#b4ddf9;border:1px solid #40576b;border-radius:0}
+#simulatorView .simulation-dock #feedback.good{color:#79d7a7}
+#simulatorView .simulation-dock #feedback.bad{color:#ff9aa6}
+@media(min-width:900px) and (min-height:600px){
+ #simulatorView>main .formation-field{height:clamp(250px,calc(100dvh - 320px),900px)}
+ #simulatorView #hud361rail{bottom:222px}
+ #simulatorView>main>section.panel>.simulation-dock{padding:5px;margin:0}
+ #simulatorView>main>section.panel>.simulation-dock .controls{margin:0}
+ #simulatorView>main>section.panel>.simulation-dock .feedback{margin:3px 0 0;min-height:26px}
+ #simulatorView>main>section.panel>.flight-extras{line-height:1.1}
+}
+@media(max-height:650px){#homeView .menu-nav #homeModes button{min-height:27px;padding-block:3px}}
+@media(max-width:899px){#simulatorView>main.mobile-layout #formationCanvas{width:min(78%,max(190px,calc(100dvh - 385px)),420px)}#simulatorView>main.mobile-layout #hud361rail{bottom:clamp(80px,24dvh,200px)}}
