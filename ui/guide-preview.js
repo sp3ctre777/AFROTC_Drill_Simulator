@@ -7,43 +7,7 @@
   const root=host.attachShadow({mode:'open'});
   root.innerHTML="<link rel=\"stylesheet\" href=\"styles/guide-alpha2.css\"><main class=\"wrap\"><section class=\"hero\"><div><h1>Drill Guide</h1><p>Flight drill reference</p></div><span class=\"review\">TRAINING AID · NOT CERTIFIED</span></section><nav class=\"tabs\" id=\"tabs\" aria-label=\"Guide sections\"></nav><div class=\"layout\"><aside class=\"index\" id=\"index\"></aside><section id=\"content\" class=\"panel\" aria-live=\"polite\"></section></div><footer class=\"footer\"><span>Reference · DAFPAM 34-1203 (13 Sep 2022)</span><span>V4.0 Alpha 2 · Training prototype</span></footer></main>\n<dialog id=\"modal\"><button class=\"close\" aria-label=\"Close preview\">×</button><div id=\"modalbody\"></div></dialog>";
 
-/* Single source of command metadata. Reference-reviewed is NOT execution-certified. */
-(function(root){
-  const source='https://static.e-publishing.af.mil/production/1/af_a1/publication/dafpam34-1203/dafpam34-1203.pdf';
-  const normalize=s=>String(s).toLowerCase().replace(/[.,]/g,'').trim().replace(/\s+/g,' ');
-  const rows=[
-    ['fall-in-line','FALL IN',null,'FALL IN','4.3.1–4.3.1.4','prototype','Guide-first staging; exact CC/GB posts, collision routing and automatic dress/ready-front pending',['Flight, in three elements, line formation, FALL IN','Flight, FALL IN']],
-    ['fall-in-column','FALL IN — Column',null,'FALL IN','4.3.1, 4.3.2','local-unverified','DAF initial assembly is line; direct column assembly needs applicable local authority',['Flight, in three elements, column formation, FALL IN']],
-    ['fall-out','FALL OUT',null,'FALL OUT','3.3.1.4','legacy','Immediate area; urgency/rest zones are gameplay only',['Flight, FALL OUT']],
-    ['cover','COVER',null,'COVER','4.4.2','legacy','Column/inverted column; reference person must not move'],
-    ['ready-front','Ready, FRONT','Ready','FRONT','4.4.1.4','planned','Alignment completion; do not add eyes-right context until supported'],
-    ['attention','Flight, ATTENTION','Flight','ATTENTION','3.3.2','legacy','Preparatory command from rest requires parade rest; pose pending',['ATTENTION']],
-    ['parade-rest','Parade, REST','Parade','REST','3.3.1.1','legacy','Role-specific guidon pose pending'],
-    ['at-ease','AT EASE',null,'AT EASE','3.3.1.2','legacy','Right foot remains in place; artwork pending'],
-    ['rest','REST',null,'REST','3.3.1.3','legacy','Right foot remains in place; artwork pending'],
-    ['right-face','Right, FACE','Right','FACE','3.4.1, 4.2.5','legacy','Two counts; GB repositioning and footwork pending'],
-    ['left-face','Left, FACE','Left','FACE','3.4.1','legacy','Two counts; GB positioning pending'],
-    ['about-face','About, FACE','About','FACE','3.4.2','legacy','Two counts; pivot footwork pending'],
-    ['present-arms','Present, ARMS','Present','ARMS','3.7','legacy','GB-specific movement pending'],
-    ['order-arms','Order, ARMS','Order','ARMS','3.7','legacy','GB-specific movement pending'],
-    ['forward','Forward, MARCH','Forward','MARCH','3.10.1, 3.12.3','legacy','Left foot from halt; mark-time resume transition implemented; physical footwork pending'],
-    ['halt','Flight, HALT','Flight','HALT','3.10.2, 3.12.2','legacy','Either foot; final step and closure modeled; animation pending'],
-    ['mark-time','Mark Time, MARCH','Mark Time','MARCH','3.12.1–3.12.3','legacy','Either foot while marching; final step and closure modeled; animation pending'],
-    ['right-flank','Right Flank, MARCH','Right Flank','MARCH','3.17, 4.2.6','legacy','Right heel; step/pivot/step-off validation pending'],
-    ['left-flank','Left Flank, MARCH','Left Flank','MARCH','3.17, 4.2.6','legacy','Left heel; step/pivot/step-off validation pending'],
-    ['rear','To the Rear, MARCH','To the Rear','MARCH','3.16, 4.2.6','planned','Right heel; 12-inch steps and full-count pivot pending'],
-    ['column-right','Column Right, MARCH','Column Right','MARCH','4.11.1, 4.11.3–4.11.4','planned','Right heel while marching; individual pivot points and half-step pending'],
-    ['column-left','Column Left, MARCH','Column Left','MARCH','4.11.1, 4.11.3–4.11.4','planned','Left heel while marching; individual pivot points and half-step pending']
-  ];
-  const commands=Object.freeze(rows.map(([id,label,prep,execution,section,status,note,aliases=[]])=>Object.freeze({id,label,prep,execution,section,status,note,source,aliases:Object.freeze(aliases),certified:false})));
-  const find=raw=>commands.find(c=>[c.label,...c.aliases].some(x=>normalize(x)===normalize(raw)))||null;
-  const foot=(c,movement)=> movement==='Halted'?null:({forward:'left',halt:'either','mark-time':'either','right-flank':'right','left-flank':'left',rear:'right','column-right':'right','column-left':'left'}[c.id]||null);
-  const canonical=c=>c.id==='fall-in-line'?'Flight, in three elements, line formation, FALL IN':c.id==='fall-in-column'?'Flight, in three elements, column formation, FALL IN':c.label;
-  const api=Object.freeze({commands,find,foot,canonical,normalize,source});
-  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DrillCommands=api;
-})(globalThis);
-
-
+// DrillCommands is supplied by data/commands.js before the guide loads.
 const DAF='https://static.e-publishing.af.mil/production/1/af_a1/publication/dafpam34-1203/dafpam34-1203.pdf';
 const sections={Fundamentals:['Introduction','Drill terminology','Command structure','Command voice','Marching fundamentals'],Personnel:['Flight commander','Guidon bearer / Guide','Deputy flight commander','Element leaders','Detail personnel'],Formations:['Flight formations','Alignment & spacing'],Commands:['All commands','Stationary movements','Marching movements','Formation commands']};
 const keys=Object.keys(sections),icons=['▤','♟','▦','⌘'];let tab='Formations',topic='Line formation',query='';const $=s=>root.querySelector(s);const cite=(t)=>`<div class="citation">Reference: <a target="_blank" rel="noopener" href="${DAF}">DAFPAM 34-1203 (13 Sep 2022)</a> · ${t}</div>`;const tile=(h,p)=>`<div class="tile"><h3>${h}</h3><p>${p}</p></div>`;const caution=t=>`<div class="callout">${t}</div>`;const heading=(h,p)=>`<div class="pagehead"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`;

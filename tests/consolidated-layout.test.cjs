@@ -9,3 +9,8 @@ test('commands overlay uses shared guide content and independent drawer state',(
 test('Phantom uses pointer hover while retaining tap and existing blur',()=>{
  const js=read('ui/phantom-navigation.js');assert.match(js,/pointerType==='mouse'&&matchMedia/);assert.match(js,/handle\.onclick=\(\)=>setOpen\(!open\)/);assert.match(read('styles/layer-15.css'),/backdrop-filter:blur\(22px\)/);
 });
+test('guide does not replace the simulator command registry with stale embedded metadata',()=>{
+ const guide=read('ui/guide-preview.js');assert.doesNotMatch(guide,/root\.DrillCommands\s*=/);assert.match(guide,/DrillCommands\.commands/);
+ const registry=require('../data/commands.js');
+ for(const id of ['rear','column-right','column-left'])assert.equal(registry.commands.find(c=>c.id===id).status,'prototype');
+});
