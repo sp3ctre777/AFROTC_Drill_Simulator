@@ -1,6 +1,10 @@
 # Changelog
 
 ## V4.0 Alpha 2 — training prototype
+- Consolidated HUD: expandable home game modes, Phantom hover/tap, compact weather header, fixed simulation viewport, independent flight/command overlays and dark overscroll.
+- Shared command guide content in a searchable overlay; separate session details and full guide navigation preserved.
+- Rear march timing, normal-column three-file turn/half-step prototype and COVER reference anchoring, with explicit limitations (DAFPAM 34-1203 §§3.16, 4.4.2, 4.11).
+
 - Added a direct Drill Guide shortcut to the simulator HUD and a return button using the existing view routing.
 - Guide-first staged assembly; then first element leader, remaining leaders and flight.
 - Line formation references the current CC position on the prototype pad; unsuitable anchors are rejected.

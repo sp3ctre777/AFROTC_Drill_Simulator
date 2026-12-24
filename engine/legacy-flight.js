@@ -8,6 +8,8 @@ const state={
   baseLayout:'line',
   ccPost:null,
   formationOffset:[0,0],
+  layoutRotation:0,
+  halfStep:false,
   ccRear:false,
   flightAngle:0, ccAngle:180,
   guidonMotion:null, // Temporary independent pose for a multi-stage facing maneuver.
@@ -43,13 +45,17 @@ function makeHuddles(){const ids=Object.keys(scattered).sort(()=>Math.random()-.
 // The same four formations are available whether the flight originally fell in by line or column.
  function facingGeometry(base,angle){
   const layout=layouts[base],q=((Math.round(angle/90)%4)+4)%4;
-  const orientation=(q+(base==='column'?1:0))%4;
+  const orientation=((q-Math.round((state.layoutRotation||0)/90)+(base==='column'?1:0))%4+4)%4;
   const anchor=orientation===0?layout.e1l:layout.e3l;
   const offset=base==='line'?[1,0]:[0,-1];
   return {formation:orientation%2?'column':'line',inverted:orientation>=2,
     guidon:[anchor[0]+offset[0],anchor[1]+offset[1]],direction:['Front','Right','Rear','Left'][q]};
  }
- function offsetSlot(slot){return [slot[0]+state.formationOffset[0],slot[1]+state.formationOffset[1]];}
+ function rotateSlot(slot,angle,center=[1.5,1.5]){
+ const a=angle*Math.PI/180,x=slot[0]-center[0],y=slot[1]-center[1];
+ return [center[0]+x*Math.cos(a)-y*Math.sin(a),center[1]+x*Math.sin(a)+y*Math.cos(a)];
+}
+function offsetSlot(slot){const p=rotateSlot(slot,state.layoutRotation||0);return [p[0]+state.formationOffset[0],p[1]+state.formationOffset[1]];}
  function guidonSlot(){
   return state.guidonMotion?state.guidonMotion.slot:state.guidonHold??offsetSlot(facingGeometry(state.baseLayout,state.flightAngle).guidon);
  }
@@ -188,7 +194,11 @@ function occasionalDrift(chance){
 }
 function marchAdvance(dt){
  if(state.movement!=='Marching'||motion.pending?.phase==='closure')return;
- const distance=dt*STEP_DISTANCE/STEP_MS,[dx,dy]=vec(state.flightAngle);
+ const p=motion.pending;
+ if(p?.kind==='column'&&p.phase==='turn'){advanceColumn(p,dt);return;}
+ if(p?.phase==='rear-pivot')return;
+ const factor=p?.kind==='rear'&&(p.phase==='rear-in'||p.phase==='rear-out')?.5:state.halfStep?.5:1;
+ const distance=dt*STEP_DISTANCE/STEP_MS*factor,[dx,dy]=vec(state.flightAngle);
  motion.origin.x+=dx*distance;motion.origin.y+=dy*distance;
  for(const p of Object.values(motion.points)){const [x,y]=vec(p.angle);p.x+=x*distance;p.y+=y*distance;}
 }
@@ -200,9 +210,10 @@ function paintWorld(){
  field.style.setProperty('--ground-y',(reduced?0:-motion.origin.y*scale%24)+'px');
  canvas.classList.toggle('march-clock-active',advancing());
  canvas.style.setProperty('--stride-clock',(motion.clock%1000)+'ms');
- canvas.classList.toggle('flank-pivot',motion.pending?.phase==='pivot');
+ canvas.classList.toggle('flank-pivot',['pivot','rear-pivot'].includes(motion.pending?.phase));
  for(const [id,p] of Object.entries(motion.points)){
   const n=canvas.querySelector('[data-person-id="'+id+'"]');if(!n)continue;
+  if(motion.pending?.kind==='column'&&motion.pending.phase==='turn'){n.dataset.heading=p.angle;n.style.setProperty('--heading',p.angle+'deg');}
   n.dataset.worldX=p.x.toFixed(5);n.dataset.worldY=p.y.toFixed(5);
   if(advancing()){
    const x=12.5+(p.x-motion.origin.x)*25,y=12.5+(p.y-motion.origin.y)*25;
@@ -214,7 +225,7 @@ function paintWorld(){
  const readout=$('marchCadence');
  if(readout){
   const foot=advancing()?marchFoot().toUpperCase():'—',p=motion.pending;
-  const label=advancing()?'120 SPM · '+foot+(p?' · '+({waiting:'QUEUED',step:'FORWARD STEP',pivot:'PIVOT',resume:'STEP OFF','final-step':'FINAL STEP',closure:'CLOSE FEET','in-place-step':'STEP IN PLACE'}[p.phase]||''):''):'';
+  const label=advancing()?'120 SPM · '+foot+(p?' · '+({waiting:'QUEUED',step:'FORWARD STEP',pivot:'PIVOT',resume:'STEP OFF','rear-in':'12-IN STEP','rear-pivot':'PIVOT 180°','rear-out':'12-IN STEP','turn':'COLUMN TURN','half-resume':'HALF STEP','final-step':'FINAL STEP',closure:'CLOSE FEET','in-place-step':'STEP IN PLACE'}[p.phase]||''):''):'';
   if(readout.textContent!==label)readout.textContent=label;
  }
 }
@@ -225,9 +236,71 @@ function resetMarch(){
 // Execution occurs at the adapter's accepted cadence instant. Direct legacy
 // callers queue to the next applicable strike instead of guessing a foot.
 function queueTransition(kind,token){
- const foot=kind==='resume'?'left':null;
+ const foot=['resume','full-step'].includes(kind)?'left':null;
  const at=window.AlphaInput?.executionClock??nextStrike(motion.clock,foot);
  motion.pending={kind,token,phase:'waiting',at};
+}
+function queueRear(token){
+ motion.pending={kind:'rear',token,phase:'waiting',foot:'right',at:window.AlphaInput?.executionClock??nextStrike(motion.clock,'right')};
+}
+function turnHeading(delta){
+ state.guidonHold=guidonSlot().slice();state.flightAngle+=delta;
+ const g=facingGeometry(state.baseLayout,state.flightAngle);
+ state.formation=g.formation;state.direction=g.direction;state.ccAngle=state.flightAngle;render();
+}
+// Normal-interval three-file prototype (DAFPAM 4.11.1, 4.11.3–4).
+// The nominal 40-inch square grid differs from real lateral arm-length interval.
+// Followers traverse their leader's pivot path; final alignment reconciles that grid.
+function startColumn(p){
+ const initial=state.flightAngle,f=vec(initial),r=vec(initial+90),dot=(v,w)=>v.x*w[0]+v.y*w[1];
+ const leaders=['e1l','e2l','e3l'].sort((a,b)=>p.delta*(dot(motion.points[b],r)-dot(motion.points[a],r)));
+ const paths={};let longest=0;
+ for(const [id] of people){
+   const start={...motion.points[id]};
+   const index=id==='guidon'?leaders.indexOf('e3l'):id==='cc'?0:leaders.reduce((best,l,i)=>Math.abs(dot(start,r)-dot(motion.points[l],r))<Math.abs(dot(start,r)-dot(motion.points[leaders[best]],r))?i:best,0);
+   const leader=motion.points[leaders[index]],lag=id==='guidon'||id==='cc'?0:Math.max(0,dot(leader,f)-dot(start,f));
+   const first=(p.fromHalt&&p.delta<0?0:STEP_DISTANCE)+lag;
+   const segments=[{angle:initial,distance:first},...(index?[{angle:initial+p.delta/2,distance:2*index*STEP_DISTANCE}]:[]),{angle:initial+p.delta,distance:STEP_DISTANCE}];
+   const duration=segments.reduce((n,v)=>n+v.distance/STEP_DISTANCE*STEP_MS,0);
+   paths[id]={start,segments,duration};longest=Math.max(longest,duration);
+ }
+ p.phase='turn';p.paths=paths;p.elapsed=0;p.pathTime=longest;p.duration=longest+4*STEP_MS;p.initial=initial;p.base=leaders[0];
+ p.startOrigin={...motion.origin};p.oldRotation=state.layoutRotation||0;p.oldCC=state.ccPost?.slice()||null;p.at=motion.clock+p.duration;
+}
+function columnPoint(path,t){
+ let {x,y}=path.start,angle=path.start.angle;
+ for(const seg of path.segments){
+   if(seg.distance<=0)continue;
+   const d=Math.min(seg.distance,Math.max(0,t)*STEP_DISTANCE/STEP_MS),v=vec(seg.angle);x+=v[0]*d;y+=v[1]*d;angle=seg.angle;t-=d/STEP_DISTANCE*STEP_MS;
+   if(t<=1e-7)return {x,y,angle};
+ }
+ const v=vec(angle),d=Math.max(0,t)*STEP_DISTANCE/STEP_MS*.5;
+ return {x:x+v[0]*d,y:y+v[1]*d,angle};
+}
+function advanceColumn(p,dt){
+ p.elapsed=Math.min(p.duration,p.elapsed+dt);
+ const before=p.elapsed<=p.pathTime;
+ const base=columnPoint(p.paths[p.base],p.elapsed),baseStart=p.paths[p.base].start;
+ const baseLocal=rotateSlot([baseStart.x-p.startOrigin.x,baseStart.y-p.startOrigin.y],p.delta,[1.5+state.formationOffset[0],1.5+state.formationOffset[1]]);
+ const progress=Math.min(1,p.elapsed/p.pathTime),oldLocal=[baseStart.x-p.startOrigin.x,baseStart.y-p.startOrigin.y];
+ motion.origin={x:base.x-(oldLocal[0]+(baseLocal[0]-oldLocal[0])*progress),y:base.y-(oldLocal[1]+(baseLocal[1]-oldLocal[1])*progress)};
+ for(const [id,path] of Object.entries(p.paths)){
+   let point=columnPoint(path,p.elapsed);
+   if(!before){
+     const a=Math.min(1,(p.elapsed-p.pathTime)/(p.duration-p.pathTime)),
+       local=rotateSlot([path.start.x-p.startOrigin.x,path.start.y-p.startOrigin.y],p.delta,[1.5+state.formationOffset[0],1.5+state.formationOffset[1]]);
+     const dest={x:motion.origin.x+local[0],y:motion.origin.y+local[1]};
+     point={x:point.x+(dest.x-point.x)*a,y:point.y+(dest.y-point.y)*a,angle:p.initial+p.delta};
+   }
+   motion.points[id]=point;
+ }
+}
+function finishColumn(p){
+ state.layoutRotation=p.oldRotation+p.delta;state.flightAngle=p.initial+p.delta;
+ state.formation='column';state.direction=facingGeometry(state.baseLayout,state.flightAngle).direction;
+ state.ccAngle=state.flightAngle;state.halfStep=true;
+ if(p.oldCC)state.ccPost=rotateSlot(p.oldCC,p.delta,[1.5+state.formationOffset[0],1.5+state.formationOffset[1]]);
+ state.guidonHold=null;drift={};motion.pending=null;busy=false;render();say('Column turn complete. Half step; issue Forward, MARCH to resume full step.');
 }
 function queueFlank(delta,token){
  const foot=delta>0?'right':'left';
@@ -236,7 +309,7 @@ function queueFlank(delta,token){
 async function finishMarchHalt(token){
  if(token!==generation)return;
  const post=guidonSlot().slice();
- occasionalDrift(.25);state.movement='Halted';state.position='Attention';state.ccAngle=ccFacing();
+ occasionalDrift(.25);state.movement='Halted';state.halfStep=false;state.position='Attention';state.ccAngle=ccFacing();
  render();paintWorld();
  const nodes=[...$('formationCanvas').querySelectorAll('.sprite-person')];
  nodes.forEach(n=>n.classList.add('stomping'));
@@ -250,6 +323,21 @@ async function finishMarchHalt(token){
 }
 function processMarchEvent(p){
  if(p.token!==generation){motion.pending=null;return;}
+ if(p.kind==='rear'){
+  if(p.phase==='waiting'){p.phase='rear-in';p.at+=STEP_MS;}
+  else if(p.phase==='rear-in'){turnHeading(180);p.phase='rear-pivot';p.at+=STEP_MS;}
+  else if(p.phase==='rear-pivot'){p.phase='rear-out';p.at+=STEP_MS;}
+  else{motion.pending=null;busy=false;say('Rear march complete. Flight continues marching.');}
+  return;
+ }
+ if(p.kind==='column'){
+  if(p.phase==='waiting'){startColumn(p);return;}
+  finishColumn(p);return;
+ }
+ if(p.kind==='full-step'){
+  if(p.phase==='waiting'){p.phase='half-resume';p.at+=STEP_MS;return;}
+  motion.pending=null;state.halfStep=false;busy=false;say('Full step resumed.');return;
+ }
  if(['halt','mark-time','resume'].includes(p.kind)){
   if(p.phase==='waiting'){
    p.phase=p.kind==='resume'?'in-place-step':'final-step';p.at+=STEP_MS;return;
@@ -264,7 +352,7 @@ function processMarchEvent(p){
   }
   motion.pending=null;
   if(p.kind==='halt')finishMarchHalt(p.token);
-  else{state.movement='Mark Time';busy=false;render();say('Flight marking time.');}
+  else{state.movement='Mark Time';state.halfStep=false;busy=false;render();say('Flight marking time.');}
   return;
  }
  if(p.phase==='waiting'){
@@ -272,12 +360,9 @@ function processMarchEvent(p){
   p.phase='step';p.at+=STEP_MS;
  }else if(p.phase==='step'){
   // All cadets retain their relative position during the flank, including GB.
-  state.guidonHold=guidonSlot().slice();
-  state.flightAngle+=p.delta;
-  const g=facingGeometry(state.baseLayout,state.flightAngle);
-  state.formation=g.formation;state.direction=g.direction;state.ccAngle=state.flightAngle;
+  turnHeading(p.delta);
   p.phase='pivot';p.at+=STEP_MS/2;
-  render(); // Camera stays fixed so the 90-degree change in direction is visible.
+  // Camera stays fixed so the 90-degree change in direction is visible.
  }else if(p.phase==='pivot'){
   p.phase='resume';p.at+=STEP_MS/2;
  }else{
@@ -290,7 +375,7 @@ function advanceMarchClock(dt){
  // Split the frame exactly at cadence events instead of relying on timers.
  while(advancing()&&motion.clock<end){
   const p=motion.pending,t=Math.min(end,p?.at??Infinity);
-  const prior=motion.clock;marchAdvance(t-motion.clock);motion.clock=t;if(state.movement==='Marching'&&Math.floor(prior/STEP_MS)!==Math.floor(t/STEP_MS))occasionalDrift(p?.kind==='flank'?.30:.10);
+  const prior=motion.clock;marchAdvance(t-motion.clock);motion.clock=t;if(state.movement==='Marching'&&p?.kind!=='column'&&Math.floor(prior/STEP_MS)!==Math.floor(t/STEP_MS))occasionalDrift(p?.kind==='flank'?.30:.10);
   if(p&&motion.clock>=p.at)processMarchEvent(p);
  }
 }
@@ -327,7 +412,7 @@ function advanceAssembly(dt){
  if(a.index>=0&&a.elapsed<1900)return;
  a.elapsed=0;a.index++;
  if(a.index>=a.plan.groups.length){
-   state.baseLayout=a.base;state.formation=a.base;state.formationOffset=a.plan.offset;
+   state.baseLayout=a.base;state.layoutRotation=0;state.halfStep=false;state.formation=a.base;state.formationOffset=a.plan.offset;
    state.fallenOut=false;state.guidonMotion=null;state.guidonHold=null;state.ccPost=null;state.ccRear=false;
    state.flightAngle=0;state.ccAngle=ccFacing();state.position='Attention';state.direction='Front';drift={};
    assembly=null;busy=false;render();cameraTo(0);say('Flight formed. Prototype spacing; procedural validation pending.');return;
@@ -364,6 +449,7 @@ function execute(){
   if(state.formation==='line')after=()=>cameraTo(180-state.ccAngle);
   result='Facing command accepted.';
  }else if(c==='forward march'||c==='mark time march'){
+  if(c==='forward march'&&state.movement==='Marching'&&state.halfStep){busy=true;queueTransition('full-step',++generation);addLog(raw,'OK: Full step queued.');$('commandInput').value='';return;}
   if(!attention||state.movement===(c==='forward march'?'Marching':'Mark Time'))return fail('Invalid marching state.');
   if(!halted){
    if(c==='forward march'&&window.AlphaInput?.executionClock!=null&&marchFoot()!=='left')return fail('Forward, MARCH from Mark Time requires left foot.');
@@ -374,8 +460,17 @@ function execute(){
   state.movement=c==='forward march'?'Marching':'Mark Time';state.ccAngle=state.flightAngle;animate=false;
   if(c==='forward march'&&halted)cameraTo(-state.flightAngle);
   result=state.movement;
+ }else if(c==='to the rear march'){
+  if(!attention||state.movement!=='Marching'||state.halfStep)return fail('To the Rear requires full-step marching at Attention.');
+  busy=true;queueRear(++generation);addLog(raw,'OK: Rear march queued for right heel strike.');$('commandInput').value='';return;
+ }else if(['column right march','column left march'].includes(c)){
+  if(!attention||state.formation!=='column'||facingGeometry(state.baseLayout,state.flightAngle).inverted||state.movement==='Mark Time'||state.halfStep)return fail('Column turn prototype requires normal column at Attention, halted or full-step marching.');
+  const delta=c==='column right march'?90:-90,fromHalt=halted;
+  if(halted){state.movement='Marching';motion.clock=0;state.ccAngle=state.flightAngle;render();}
+  busy=true;const token=++generation;motion.pending={kind:'column',phase:'waiting',delta,token,fromHalt,at:halted?motion.clock:window.AlphaInput?.executionClock??nextStrike(motion.clock,delta>0?'right':'left')};
+  addLog(raw,'OK: Column turn prototype queued.');$('commandInput').value='';return;
  }else if(['right flank march','left flank march'].includes(c)){
-  if(!attention||state.movement!=='Marching')return fail('Flank requires forward marching at Attention.');
+  if(!attention||state.movement!=='Marching'||state.halfStep)return fail('Flank requires forward marching at Attention.');
   busy=true;const token=++generation;queueFlank(c==='right flank march'?90:-90,token);
   const foot=motion.pending.foot;addLog(raw,'OK: Flank accepted for '+foot+' heel strike.');
   $('commandInput').value='';say('Flank accepted on '+foot+' foot.',true);focusCommandInput();return;
@@ -386,7 +481,17 @@ function execute(){
   result='Halt issued.';addLog(raw,'OK: '+result);$('commandInput').value='';$('feedback').textContent='Command recorded.';focusCommandInput();return;
  }else if(c==='cover'){
   if(!halted||!attention||state.formation!=='column')return fail('COVER requires halted column at Attention.');
-  drift={};result='Alignment corrected.';
+  // Normal column: guide is fixed. Inverted column: the leading person
+  // in the base file is fixed (4.4.2.1–2). The grid remains a simulator convention.
+  const g=facingGeometry(state.baseLayout,state.flightAngle),f=vec(state.flightAngle),r=vec(state.flightAngle+90);
+  const dot=(p,v)=>p[0]*v[0]+p[1]*v[1];
+  const members=people.map(([id])=>id).filter(id=>id!=='cc'&&id!=='guidon');
+  const guideLateral=dot(liveSlot('guidon'),r);
+  const reference=g.inverted?members.sort((a,b)=>Math.round(Math.abs(dot(liveSlot(a),r)-guideLateral))-Math.round(Math.abs(dot(liveSlot(b),r)-guideLateral))||dot(liveSlot(b),f)-dot(liveSlot(a),f))[0]:'guidon';
+  const before=liveSlot(reference).slice();const guide=liveSlot('guidon').slice();const commander=liveSlot('cc').slice();
+  drift={};const after=liveSlot(reference);state.formationOffset=[state.formationOffset[0]+before[0]-after[0],state.formationOffset[1]+before[1]-after[1]];
+  state.ccPost=commander;if(!g.inverted)state.guidonHold=guide;else state.guidonHold=null;
+  result='Alignment corrected relative to '+(g.inverted?'base file leader':'guide')+'.';
  }else if(c==='flight attention'){
   if(!halted||attention)return fail('Attention requires a halted rest position.');
   state.position='Attention';result='Attention.';
@@ -410,7 +515,7 @@ $('rotateView').addEventListener('click',()=>{if(returningView)return;$('formati
 
 $("reset").addEventListener("click",()=>{
   generation++;busy=false;assembly=null;resetMarch();drift={};state.fallenOut=false;state.outElapsed=0;state.salute=false;state.guidonMotion=null;autoMarchView=false;returningView=false;
-  state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.ccPost=null;state.formationOffset=[0,0];
+  state.pivoted=false;state.ccRear=false;state.baseLayout="line";state.layoutRotation=0;state.halfStep=false;state.ccPost=null;state.formationOffset=[0,0];
   state.position="Attention";
   state.direction="Front";
   state.movement="Halted";

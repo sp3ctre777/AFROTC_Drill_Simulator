@@ -13,7 +13,7 @@
    const raw=input.value.trim();if(!raw)return;
    const c=DrillCommands.find(raw);
    if(!c){clear();execute();return;}
-   if(c.status==='planned')return reject(raw,'Not implemented in Alpha 1. See DAFPAM '+c.section+'.');
+   if(c.status==='planned')return reject(raw,'Not implemented in Alpha 2. See DAFPAM '+c.section+'.');
    if(busy)return reject(raw,'Premature command: personnel still moving.');
    if(queued)return reject(raw,'Previous command still queued.');
    const foot=DrillCommands.foot(c,state.movement);

@@ -23,9 +23,9 @@
     ['mark-time','Mark Time, MARCH','Mark Time','MARCH','3.12.1–3.12.3','legacy','Either foot while marching; final step and closure modeled; animation pending'],
     ['right-flank','Right Flank, MARCH','Right Flank','MARCH','3.17, 4.2.6','legacy','Right heel; step/pivot/step-off validation pending'],
     ['left-flank','Left Flank, MARCH','Left Flank','MARCH','3.17, 4.2.6','legacy','Left heel; step/pivot/step-off validation pending'],
-    ['rear','To the Rear, MARCH','To the Rear','MARCH','3.16, 4.2.6','planned','Right heel; 12-inch steps and full-count pivot pending'],
-    ['column-right','Column Right, MARCH','Column Right','MARCH','4.11.1, 4.11.3–4.11.4','planned','Right heel while marching; individual pivot points and half-step pending'],
-    ['column-left','Column Left, MARCH','Column Left','MARCH','4.11.1, 4.11.3–4.11.4','planned','Left heel while marching; individual pivot points and half-step pending']
+    ['rear','To the Rear, MARCH','To the Rear','MARCH','3.16, 4.2.6','prototype','Right heel; 12-inch steps and full-count pivot modeled; individual footwork not certified'],
+    ['column-right','Column Right, MARCH','Column Right','MARCH','4.11.1, 4.11.3–4.11.4','prototype','Normal-column three-file path and half-step prototype; exact guide/CC posts and interval unverified'],
+    ['column-left','Column Left, MARCH','Column Left','MARCH','4.11.1, 4.11.3–4.11.4','prototype','Normal-column three-file path and half-step prototype; exact guide/CC posts and interval unverified']
   ];
   const commands=Object.freeze(rows.map(([id,label,prep,execution,section,status,note,aliases=[]])=>Object.freeze({id,label,prep,execution,section,status,note,source,aliases:Object.freeze(aliases),certified:false})));
   const find=raw=>commands.find(c=>[c.label,...c.aliases].some(x=>normalize(x)===normalize(raw)))||null;

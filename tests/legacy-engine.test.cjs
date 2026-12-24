@@ -63,3 +63,33 @@ test('halt accepts either foot, advances one full final step and closes without 
   assert.equal(h.run('state.movement'),'Halted');assert.equal(h.run('motion.origin.y'),end);
  }
 });
+test('rear march uses half step, full-count stationary pivot, half step and resumes',()=>{
+ const h=harness();h.command('Forward, MARCH');h.run('advanceMarchClock(500);window.AlphaInput={executionClock:motion.clock}');
+ const y=h.run('motion.origin.y');assert.match(h.command('To the Rear, MARCH'),/OK/);
+ h.run('advanceMarchClock(500)');assert.equal(h.run('state.flightAngle'),180);assert.ok(Math.abs(h.run('motion.origin.y')-y+.3)<1e-9);
+ h.run('advanceMarchClock(500)');assert.equal(h.run('motion.pending.phase'),'rear-out');assert.ok(Math.abs(h.run('motion.origin.y')-y+.3)<1e-9);
+ h.run('advanceMarchClock(500)');assert.equal(h.run('motion.pending'),null);assert.ok(Math.abs(h.run('motion.origin.y')-y)<1e-9);assert.equal(h.run('state.movement'),'Marching');
+});
+test('column turn paths follow each file with staggered pivots and end in half step',()=>{
+ for(const delta of [90,-90]){
+  const h=harness();
+  h.run('state.baseLayout="column";state.formation="column";for(const [id] of people){const [x,y]=liveSlot(id);motion.points[id]={x,y,angle:0}}');
+  assert.match(h.command(delta===90?'Column Right, MARCH':'Column Left, MARCH'),/OK/);
+  h.run('advanceMarchClock(1)');
+  assert.equal(h.run('motion.pending.phase'),'turn');
+  assert.equal(h.run('Object.keys(motion.pending.paths).length'),10);
+  assert.equal(h.run('motion.pending.paths[motion.pending.base].segments.length'),2);
+  assert.equal(h.run('Object.values(motion.pending.paths).some(p=>p.segments.length===3)'),true);
+  h.run('advanceMarchClock(motion.pending.duration)');
+  assert.equal(h.run('state.formation'),'column');assert.equal(h.run('state.flightAngle'),delta);assert.equal(h.run('state.halfStep'),true);
+  assert.equal(h.run('busy'),false);assert.equal(h.run('motion.pending'),null);
+  h.run('window.AlphaInput={executionClock:motion.clock}');assert.match(h.command('Forward, MARCH'),/OK/);
+  h.run('advanceMarchClock(500)');assert.equal(h.run('state.halfStep'),false);
+ }
+});
+test('COVER holds guide and commander references in normal column',()=>{
+ const h=harness();h.run('state.baseLayout="column";state.formation="column";drift={d1:[.05,.06]}');
+ const guide=JSON.stringify(h.run('liveSlot("guidon")')),cc=JSON.stringify(h.run('liveSlot("cc")'));
+ assert.match(h.command('COVER'),/OK/);assert.equal(JSON.stringify(h.run('liveSlot("guidon")')),guide);assert.equal(JSON.stringify(h.run('liveSlot("cc")')),cc);
+ assert.equal(h.run('Object.keys(drift).length'),0);
+});

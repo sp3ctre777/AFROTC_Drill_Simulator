@@ -9,6 +9,14 @@ Interactive AFROTC drill training simulator
 
 See [Alpha 2 progress and verification gates](docs/ALPHA2.md). Alpha 1 remains the preserved development baseline.
 
+### Consolidated Alpha 2 review build
+
+- Expandable home game modes, Phantom hover/tap, compact header weather, independent Flight and Commands overlays, and outlined HUD controls.
+- Shared guide-only command cards; full guide and session details remain separately accessible. Fixed field sizing, dark document background and compact controls.
+- Marching: 120 SPM, 24-inch nominal full steps; halt/mark time closure, flank timing, rear march half steps and full-count pivot, normal-column three-file turn/half-step prototype and COVER anchor rules.
+- Sole procedural reference: DAFPAM 34-1203 (13 Sep 2022), §§3.10, 3.12, 3.16–3.17, 4.2.6, 4.4.2, 4.11.1–4.11.4. The square grid, merged GB/guide, final column alignment interpolation and commander routing are simulator conventions. Close interval and inverted column turns, exact individual footwork, GB/CC trajectory and collision clearance are not certified.
+- Run `node --test tests/*.cjs`. Review branch only; no production publication.
+
 ### Drill Guide
 
 - Fundamentals, Personnel, Formations and Commands with section indexes.
