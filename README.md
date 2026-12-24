@@ -15,7 +15,7 @@ See [Alpha 2 progress and verification gates](docs/ALPHA2.md). Alpha 1 remains t
 - Shared guide-only command cards; full guide and session details remain separately accessible. Fixed field sizing, dark document background and compact controls.
 - Marching: 120 SPM, 24-inch nominal full steps; halt/mark time closure, flank timing, rear march half steps and full-count pivot, normal-column three-file turn/half-step prototype and COVER anchor rules.
 - Sole procedural reference: DAFPAM 34-1203 (13 Sep 2022), §§3.10, 3.12, 3.16–3.17, 4.2.6, 4.4.2, 4.11.1–4.11.4. The square grid, merged GB/guide, final column alignment interpolation and commander routing are simulator conventions. Close interval and inverted column turns, exact individual footwork, GB/CC trajectory and collision clearance are not certified.
-- Run `node --test tests/*.cjs`. Review branch only; no production publication.
+- Run `node --test tests/*.cjs` (29 tests). Desktop and 390×844 / 768×700 embedded browser viewport checks verified independent panels, header weather, compact controls and dark background. Physical touch devices and exact maneuver animation remain untested. Review branch only; no production publication.
 
 ### Drill Guide
 

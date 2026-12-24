@@ -98,3 +98,25 @@ body{min-height:100dvh}
 }
 @media(max-height:650px){#homeView .menu-nav #homeModes button{min-height:27px;padding-block:3px}}
 @media(max-width:899px){#simulatorView>main.mobile-layout #formationCanvas{width:min(78%,max(190px,calc(100dvh - 385px)),420px)}#simulatorView>main.mobile-layout #hud361rail{bottom:clamp(80px,24dvh,200px)}}
+/* Narrow-screen review fixes: keep edge tabs on the edge and controls reachable. */
+#simulatorView>main .simulation-dock #commandInput{background-color:#080e17!important;color:#e0edf5!important;caret-color:#b4ddf9}
+@media(max-width:899px), (max-height:550px) and (pointer:coarse){
+ #simulatorView>main.mobile-layout #hud361rail{align-items:stretch;right:0;bottom:clamp(180px,38dvh,320px)}
+ #simulatorView>main.mobile-layout #hud361rail>.glass{align-self:flex-end;margin-left:auto}
+ #simulatorView>main.mobile-layout #hud361rail .drawer{width:100%;flex-shrink:0}
+ #simulatorView>main.mobile-layout #hud361rail .drawer.closed .drawer-inner{justify-content:flex-end}
+ #simulatorView>main.mobile-layout #hud361rail .drawer.commands{flex:1 1 auto}
+ #simulatorView>main.mobile-layout #hud361rail .flight:not(.closed) .drawer-body{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+ #simulatorView>main.mobile-layout #hud361rail .flight .hud362-title{grid-column:1/-1;margin-bottom:0}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;padding:2px 0}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line svg{display:none}
+ #simulatorView>main.mobile-layout #hud361rail .flight-line span:last-child{font-size:10px;text-align:left;margin-left:0}
+ #simulatorView>main.mobile-layout .formation-field{height:clamp(220px,calc(100dvh - 445px),440px)}
+ #simulatorView>main.mobile-layout #formationCanvas{width:min(78%,max(175px,calc(100dvh - 475px)),400px)}
+ #simulatorView>main.mobile-layout #hud361tools button{flex:1 1 29%;padding:4px;min-height:44px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #simulatorView>main.mobile-layout #hud361rail{top:90px;bottom:8px}
+ #simulatorView>main.mobile-layout .formation-field{height:210px}
+ #simulatorView>main.mobile-layout #formationCanvas{width:180px}
+}

@@ -93,3 +93,9 @@ test('COVER holds guide and commander references in normal column',()=>{
  assert.match(h.command('COVER'),/OK/);assert.equal(JSON.stringify(h.run('liveSlot("guidon")')),guide);assert.equal(JSON.stringify(h.run('liveSlot("cc")')),cc);
  assert.equal(h.run('Object.keys(drift).length'),0);
 });
+test('inverted COVER preserves the leading member of the guide-side base file',()=>{
+ const h=harness();h.run('state.baseLayout="column";state.formation="column";state.flightAngle=180;drift={d4:[.03,.05],d1:[.04,.02]}');
+ // Guide side is the original right file; d4 is its front member after inversion.
+ const before=JSON.stringify(h.run('liveSlot("d4")')),cc=JSON.stringify(h.run('liveSlot("cc")'));
+ assert.match(h.command('COVER'),/OK/);assert.equal(JSON.stringify(h.run('liveSlot("d4")')),before);assert.equal(JSON.stringify(h.run('liveSlot("cc")')),cc);
+});
